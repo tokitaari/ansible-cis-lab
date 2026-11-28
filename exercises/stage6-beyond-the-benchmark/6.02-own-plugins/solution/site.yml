@@ -1,0 +1,26 @@
+---
+# 6.02 - probe the targets, count the findings, hand them to the callback.
+- name: Compliance probe (read-only)
+  hosts: targets
+  become: true
+  gather_facts: false
+  vars:
+    cis_probe_exceptions:
+      - id: "1.6-issue.net"
+        reason: Banner text is managed by the network team (CHG-0815)
+  roles:
+    - role: cis_probe
+  tasks:
+    - name: Count the findings per status
+      ansible.builtin.debug:
+        msg: "{{ cis_probe_findings | cis_counts }} - score {{ cis_probe_findings | cis_score }}"
+
+    - name: Hand counts and score to the callback cis_report
+      ansible.builtin.set_stats:
+        data:
+          cis_compliance:
+            counts: "{{ cis_probe_findings | cis_counts }}"
+            score: "{{ cis_probe_findings | cis_score }}"
+        per_host: true
+        # one probe per host and run: replace, do not add up
+        aggregate: false

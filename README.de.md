@@ -16,8 +16,8 @@ Multi-Distro-Rolle mit Audit-Modus, Ausnahmen und gestaffeltem Rollout.
 | | |
 |---|---|
 | **Targets** | Debian 13, Ubuntu 26.04, Rocky 10, AlmaLinux 10, Fedora 44, openSUSE Leap 16, Arch (rolling), Alpine 3.24 |
-| **Aufgaben** | 34 in 7 Stufen, ~32 h, jeweils mit Ziel, Hintergrund, Anforderungen, 3 gestaffelten Hinweisen, Bonus, Musterlösung, Erklärung, automatischem Check |
-| **Lektionen** | 18 Lektionen zum Selbststudium (L00-L16, L18, ~8,5 h Lesezeit) - Konzepte vor den Aufgaben, Plattformunterschiede, Stolperfallen, Selbstkontrolle: `lab lesson`; ein [Glossar](docs/GLOSSARY.de.md) der Begriffe (`lab docs glossary`) |
+| **Aufgaben** | 35 in 7 Stufen, ~33 h, jeweils mit Ziel, Hintergrund, Anforderungen, 3 gestaffelten Hinweisen, Bonus, Musterlösung, Erklärung, automatischem Check |
+| **Lektionen** | 19 Lektionen zum Selbststudium (L00-L16, L18, L19, ~9 h Lesezeit) - Konzepte vor den Aufgaben, Plattformunterschiede, Stolperfallen, Selbstkontrolle: `lab lesson`; ein [Glossar](docs/GLOSSARY.de.md) der Begriffe (`lab docs glossary`) |
 | **Sprachen** | Englisch (Standard) und Deutsch: `lab lang de` |
 | **CIS** | Profil Level 1 Server (+ ausgewählte Level 2); eigener Kontrollkatalog in [`cis-catalogue/controls.yml`](cis-catalogue/controls.yml); PDFs: siehe [`cis-catalogue/README.de.md`](cis-catalogue/README.de.md) |
 
@@ -119,7 +119,7 @@ und 5.01 aus, jeweils in einem eigenen Job (Workflow `runtime`).
 | 3 Mittelstufe | Rollen, PAM, Passwortrichtlinie, auditd, Konten-Audit | 3.01-3.05 |
 | 4 Fortgeschritten | Audit-Berichte, Profile/Ausnahmen, datengetriebene Multi-Plattform, Vault, Custom Facts, faillock, Firewall mit Rollback, async, Systemprotokollierung, Paketsignaturen | 4.01-4.10 |
 | 5 Abschluss | Rolle mit Audit-/Enforce-Modus, Rollout-Strategie, Review einer Community-Rolle | 5.01-5.03 |
-| 6 Über den Benchmark hinaus | eine Rolle testen: Molecule, testinfra | 6.01 |
+| 6 Über den Benchmark hinaus | eine Rolle testen: Molecule, testinfra; eigene Filter- und Callback-Plugins | 6.01-6.02 |
 
 Details: [`docs/LEARNING_PATH.de.md`](docs/LEARNING_PATH.de.md) · Übersicht: [`exercises/INDEX.de.md`](exercises/INDEX.de.md)
 
