@@ -237,7 +237,8 @@ cmd_solution() {
       *.md)    [[ "$l" == de && -f "${f%.md}.de.md" ]] && continue ;;
     esac
     files+=("$f")
-  done < <(find "$d/solution" -type f ! -name '.vault-pass' ! -name 'vault.yml' | sort)
+  # __pycache__: Python byte code that a plugin run left in solution/ (6.02) - not a solution file
+  done < <(find "$d/solution" -name __pycache__ -prune -o -type f ! -name '.vault-pass' ! -name 'vault.yml' -print | sort)
   view "${files[@]}"
 }
 
@@ -250,7 +251,8 @@ cmd_solve() {
     echo "    (cd $d/solution && $cmd)"
     read -r -p "Continue? [y/N] " a; [[ "$a" =~ ^[yY] ]] || exit 0
   fi
-  (cd "$d/solution" && bash -c "$cmd")
+  # no byte code in the repository: plugins next to the solution (6.02) are imported from there
+  (cd "$d/solution" && PYTHONDONTWRITEBYTECODE=1 bash -c "$cmd")
 }
 
 cmd_lang() {

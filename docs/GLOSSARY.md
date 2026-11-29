@@ -33,6 +33,8 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 
 ## C
 
+- **callback plugin** - Python class in `callback_plugins/` that Ansible calls on events of a run (task done, host failed, run over). One `stdout` callback prints the play; others write files or a summary next to it, and an error in them only gives a warning. ([L19](lessons/L19-own-plugins.md#a-callback-plugin))
+- **`callbacks_enabled`** - List of the callbacks that run although they set `CALLBACK_NEEDS_ENABLED = True`; in the lab set as `ANSIBLE_CALLBACKS_ENABLED`, because `ANSIBLE_CONFIG` makes Ansible ignore a `./ansible.cfg`. ([L19](lessons/L19-own-plugins.md#enabling-a-callback-and-giving-it-options))
 - **canary** - The first, small batch of a rollout, chosen for variety. A problem shows there before the whole fleet has changed. ([L14](lessons/L14-production-rollout.md#batches-batch-lists-and-the-check-after-each-batch))
 - **capability flag** - A value in the platform data that says what a platform can do (`..._supported: false`). Tasks ask about the capability, not about the operating system. ([L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#platform-data-and-capability-flags))
 - **`changed` / `ok`** - Task results: `changed` means the module changed the system, `ok` that it was already in the described state. A second run of a correct playbook reports only `ok`. ([L00](lessons/L00-lab-and-ansible-basics.md#idempotency-describe-the-state-not-the-steps))
@@ -47,6 +49,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **control node** - The machine on which Ansible runs and from which it connects to the targets - in the lab the `control` container. ([L00](lessons/L00-lab-and-ansible-basics.md#the-lab-one-control-node-eight-targets))
 - **cron** - The daemon that runs recurring jobs from the crontabs, `/etc/crontab`, `/etc/cron.d` and the periodic directories. It ignores files whose owner or mode it does not accept. ([L06](lessons/L06-job-schedulers.md#where-jobs-come-from-and-whose-authority-they-run-under))
 - **custom facts** - Files in `/etc/ansible/facts.d/*.fact` on a target: static JSON or INI, or an executable that prints JSON. They appear under `ansible_local`. ([L10](lessons/L10-compliance-reporting.md#custom-facts-hosts-that-describe-themselves))
+- **custom stats (`set_stats`)** - Data that a play hands to the end of the run with `ansible.builtin.set_stats`, per host or for the run; a callback reads it in `stats.custom`. With `aggregate: true` numbers of two calls are added. ([L19](lessons/L19-own-plugins.md#handing-data-to-the-end-of-the-run-set_stats))
 
 ## D
 
@@ -66,6 +69,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 
 - **facts** - Data Ansible gathers about a host (module `setup`), for example `ansible_facts.os_family`. In the lab the families are `Debian`, `RedHat`, `Suse`, `Alpine` and `Archlinux`. ([L00](lessons/L00-lab-and-ansible-basics.md#facts))
 - **faillock** - PAM module (`pam_faillock`) that locks an account after a number of failed logins; settings in `faillock.conf`, the `faillock` command shows and resets the counter. ([L08](lessons/L08-accounts-and-pam.md#two-modules-on-the-stack-pwquality-and-faillock))
+- **filter plugin** - Python function used after `|` in a Jinja expression, found through a class `FilterModule` in `filter_plugins/` (next to the playbook, in a role, in a collection). It reports a problem with `AnsibleFilterError`. ([L19](lessons/L19-own-plugins.md#a-filter-plugin))
 - **finding** - The result of one control on one host, kept as data with a status - not a failed task that stops the run. ([L10](lessons/L10-compliance-reporting.md#findings-are-data-not-failures))
 - **`first_found`** - Lookup that returns the first existing file from a list - written from the most specific name (distribution) to a generic one. ([L07](lessons/L07-roles-tags-project-structure.md#defaults-and-vars-an-interface-and-internal-data), [L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#platform-data-and-capability-flags))
 - **fixture (pytest)** - A value pytest hands to a test function by the name of its argument. testinfra's `host` fixture runs the function once per host. ([L18](lessons/L18-testing-roles.md#testinfra-tests-in-python-against-real-hosts))
@@ -106,6 +110,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 
 ## L
 
+- **lazy container** - How ansible-core 2.19 and later hand lists and dicts to a plugin: subclasses of `list` and `dict` that template their items when read. `isinstance()` accepts them, `type(x) is list` does not. ([L19](lessons/L19-own-plugins.md#data-from-a-play-lazy-containers-and-clear-errors))
 - **Level 1 / Level 2** - CIS profiles: Level 1 is the practical base with little impact, Level 2 adds defence in depth that may cost function. The lab selects with `cis_level`. ([L01](lessons/L01-cis-benchmarks.md#profiles-and-levels), [L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#a-profile-is-a-value))
 - **lint profile** - ansible-lint's rule sets, each extending the previous one: `min`, `basic`, `moderate`, `safety`, `shared`, `production`. ([L07](lessons/L07-roles-tags-project-structure.md#linting-a-role))
 - **`listen` (handlers)** - Handler keyword: several handlers listen to one topic, a task notifies the topic, and the handlers run in the order of the `handlers:` section. ([L15](lessons/L15-system-logging.md#handlers-that-belong-together-listen))
@@ -135,6 +140,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **pattern** - An expression that selects hosts from the inventory: `targets:!alpine_family` (all but a group), `debian_family:redhat_family` (union). ([L00](lessons/L00-lab-and-ansible-basics.md#inventory-and-patterns))
 - **`pkg_gpgcheck`** - zypper option for the package signature check. Unset, it is on only while the repository metadata are not validly signed, so it reads `0` after a refresh; in dnf5 it is the name of `gpgcheck`. ([L16](lessons/L16-package-signatures.md#zypper-three-switches-and-a-service))
 - **platform data** - Values that differ per platform (package names, paths, groups), kept in data files instead of a `when` at every task. ([L04](lessons/L04-platform-differences-as-data.md#one-task-many-platforms-data-instead-of-conditions), [L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#platform-data-and-capability-flags))
+- **plugin** - Code that runs inside Ansible on the control node and extends it - filter, test, lookup, callback, connection, inventory. A module, in contrast, runs on the target. ([L19](lessons/L19-own-plugins.md#plugins-run-on-the-control-node))
 - **preflight** - The first play of a rollout: it only checks what the change needs and fails before anything has changed. ([L14](lessons/L14-production-rollout.md#preflight-and-gate-check-before-you-change))
 - **profile (CIS)** - A set of recommendations for one purpose: level (1 or 2) and kind of system (Server or Workstation). In a role a profile is simply a value. ([L01](lessons/L01-cis-benchmarks.md#profiles-and-levels), [L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#a-profile-is-a-value))
 - **pwquality** - PAM module (`pam_pwquality`) that checks a new password against rules such as minimum length and character classes; settings in `pwquality.conf`. ([L08](lessons/L08-accounts-and-pam.md#two-modules-on-the-stack-pwquality-and-faillock))
@@ -158,6 +164,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **`SigLevel`** - pacman setting in `[options]` or a repository section: how strictly (`Required`, `Optional`, `Never`) and against which keys (`TrustedOnly`, `TrustAll`) packages and databases are checked. `pacman-conf` prints the values in effect. ([L16](lessons/L16-package-signatures.md#pacman-siglevel-and-one-keyring))
 - **`Signed-By`** - apt source option (deb822 field, `signed-by=` in the one-line format): the keyring that alone may sign this source. Without it every key in `/etc/apt/trusted.gpg.d/` counts. ([L16](lessons/L16-package-signatures.md#apt-signed-release-files-and-signed-by))
 - **sshd effective value** - sshd reads its main file and drop-ins in order and, for almost every keyword, uses the first value. `sshd -T` prints what is in effect. ([L03](lessons/L03-base-hardening.md#sshd-several-files-one-effective-value))
+- **stdout callback** - The one callback that prints the play (`default`, `ansible.posix.json` ...), chosen with `stdout_callback`. Every other callback runs next to it. ([L19](lessons/L19-own-plugins.md#a-callback-plugin))
 - **sudoers** - The sudo configuration (`/etc/sudoers` and `sudoers.d`). A broken file can cost you root, so a new one is tested before it is used (`validate`). ([L03](lessons/L03-base-hardening.md#sudo-drop-ins-order-and-the-management-channel))
 - **sysctl** - Kernel parameters under `/proc/sys`. The running value is what counts; files in the `sysctl.d` directories set it at boot, in the order of their names. ([L05](lessons/L05-kernel-modules-and-sysctl.md#sysctl-running-value-file-and-the-order-of-files))
 - **syslogd (BusyBox)** - The syslog daemon of Alpine (OpenRC service `syslog`): writes `/var/log/messages` and rotates it itself (`-s`, `-b`). ([L15](lessons/L15-system-logging.md#busybox-syslogd-and-openrc))

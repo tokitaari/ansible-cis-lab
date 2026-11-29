@@ -1,0 +1,25 @@
+---
+id: '6.02'
+slug: own-plugins
+stage: 6
+stage_name: Stage 6 - Beyond the benchmark
+stage_name_de: Stufe 6 - Über den Benchmark hinaus
+title:
+  en: 'Own plugins: a filter and a callback for the compliance report'
+  de: 'Eigene Plugins: ein Filter und ein Callback für den Compliance-Report'
+difficulty: 4
+minutes: 90
+cis:
+  section: '-'
+  level: '-'
+hosts: targets
+requires:
+- '0.02'
+concepts:
+- filter plugin
+- callback plugin
+- set_stats
+- plugin options
+- plugin search path
+idempotency: true
+solve: ANSIBLE_CALLBACKS_ENABLED=cis_report CIS_REPORT_PATH="${LAB_WORK_DIR:-/lab/work}/6.02/cis-report.json" ansible-playbook site.yml

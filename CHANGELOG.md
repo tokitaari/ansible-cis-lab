@@ -64,6 +64,26 @@ MINOR: new features or exercises, PATCH: fixes.
   ladder lint, syntax, converge, idempotence, verify; scenarios, sequences and the default
   driver; what Molecule's `ansible.cfg` takes away; testinfra with `host` and `parametrize`;
   expected values from the requirements and tests that can fail. Rebuild: *none*
+- Exercise 6.02 *Own plugins: a filter and a callback for the compliance report* (stage 6, no CIS
+  section, all eight targets, needs 0.02, reads the targets only): the new read-only fixture role
+  `cis_probe` in `ansible/roles/` audits seven controls and sets `cis_probe_findings`; the learner
+  writes the filters `cis_counts` (all six statuses, `AnsibleFilterError` for an unknown one) and
+  `cis_score` (pass + fixed of the assessed controls, rounded down, `None` without any), hands the
+  result over with `set_stats`, and writes the aggregate callback `cis_report` with a documented
+  option `report_path` (`CIS_REPORT_PATH`) that reports every host of the run - also a failed and
+  an unreachable one - as JSON and prints one line per host after the recap. The check calls the
+  filters from Python and in a play, reads the callback's documentation with `ansible-doc`, runs the
+  learner's `site.yml`, runs the probe with an unreachable host `ghost` and a failing alpine and
+  compares the report with the findings of the same run, and tests that the callback stays silent
+  unless enabled. README, hints, explanation (EN and DE) with the measured pitfalls: lazy
+  containers fail a `type(x) is list` test, an exception in a callback only warns and the run ends
+  with 0, an empty `ANSIBLE_CALLBACKS_ENABLED=` silences even a callback that needs no enabling,
+  the lab's `ANSIBLE_CONFIG` makes Ansible ignore a `./ansible.cfg`. Measured on WSL2: the check
+  42 s, `tools/run-solutions.sh 6.02` 136 s; CI runs it in the job `solo stage6` (default timeout
+  900 s). Rebuild: *none*
+- Lesson L19 *Own plugins: filters and callbacks* (`lab lesson 19`): modules and plugins, where
+  Ansible finds a plugin, a filter plugin and its errors, lazy containers, a callback plugin with a
+  documented option, enabling it, `set_stats` and how values of two calls combine. Rebuild: *none*
 
 ### Changed
 - `control/requirements.txt` pins `molecule==26.11.1` and `pytest-testinfra==10.2.2` for 6.01
@@ -75,6 +95,13 @@ MINOR: new features or exercises, PATCH: fixes.
   README (34 exercises in 7 stages, ~32 h - the line still said 31 in 6 stages, ~28 h; 18
   lessons, ~8.5 h; CI runs stage 6) and the glossary (default driver, fixture, idempotence step,
   Molecule, mutation testing, scenario, test oracle, test sequence, testinfra, verifier)
+  follow. Rebuild: *none*
+- Exercise 6.02 in the lab tooling: `tools/static-check.sh` lints its solution with the shared
+  roles of `ansible/roles/` (`cis_probe`); `lab solution` skips `__pycache__/` and `lab solve`
+  runs with `PYTHONDONTWRITEBYTECODE=1`, so a solution with plugins leaves no byte code in the
+  repository. INDEX, LEARNING_PATH (stage 6 ~3 h, lesson table, order notes), README (35
+  exercises, ~33 h; 19 lessons, ~9 h), `ansible/roles/README` and the glossary (callback plugin,
+  `callbacks_enabled`, custom stats, filter plugin, lazy container, plugin, stdout callback)
   follow. Rebuild: *none*
 - Every target ships a planted "internal mirror" trusted without a key, for exercise 4.10: an
   empty local repository in `/opt/lab/legacy-repo` with an apt source `[trusted=yes]` (debian,

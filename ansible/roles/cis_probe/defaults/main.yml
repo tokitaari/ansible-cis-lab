@@ -1,0 +1,5 @@
+---
+# 1 = Level 1 controls only, 2 = Level 1 + Level 2
+cis_probe_level: 1
+# Documented deviations: a list of {id, reason}; such a control is reported as 'excepted'
+cis_probe_exceptions: []

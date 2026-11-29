@@ -71,3 +71,4 @@ Die Spalte *Lektion* nennt die Lektion(en), die die Aufgabe vorbereiten: vorher 
 | ID | Titel | Schwierigkeit | Zeit | CIS | Hosts | Lektion |
 |---|---|---|---|---|---|---|
 | 6.01 | [Eine Rolle testen: Molecule-Szenario mit testinfra](stage6-beyond-the-benchmark/6.01-testing-the-role/README.de.md) | ★★★★☆ | ~90 min | - | `targets` | [L18](../docs/lessons/L18-testing-roles.de.md) |
+| 6.02 | [Eigene Plugins: ein Filter und ein Callback für den Compliance-Report](stage6-beyond-the-benchmark/6.02-own-plugins/README.de.md) | ★★★★☆ | ~90 min | - | `targets` | [L19](../docs/lessons/L19-own-plugins.de.md) |

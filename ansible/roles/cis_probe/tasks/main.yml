@@ -1,0 +1,55 @@
+---
+# cis_probe - fixture role of exercise 6.02. It only reads (stat, slurp) and sets one fact:
+#   cis_probe_findings: a list of {id, level, title, status, reason}, with status one of
+#   pass, fail, excepted, out-of-profile, not-applicable (an audit never reports 'fixed').
+- name: Probe | the level is 1 or 2
+  ansible.builtin.assert:
+    that: cis_probe_level | string in ['1', '2']
+    fail_msg: "cis_probe_level must be 1 or 2, not '{{ cis_probe_level }}'"
+    quiet: true
+
+- name: Probe | start with no findings
+  ansible.builtin.set_fact:
+    cis_probe_findings: []
+
+- name: Probe | stat the files
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    get_checksum: false
+  loop: [/etc/passwd, /etc/group, /etc/shadow, /etc/gshadow, /usr/sbin/auditctl, /sbin/auditctl]
+  register: cis_probe_stat
+
+- name: Probe | read the banners
+  ansible.builtin.slurp:
+    src: "{{ item }}"
+  loop: [/etc/issue, /etc/issue.net]
+  register: cis_probe_banner
+  # a missing banner file counts as 'pass' below (nothing in it names the system)
+  failed_when: false
+
+- name: Probe | record the findings
+  vars:
+    st: "{{ dict(cis_probe_stat.results | map(attribute='item') | zip(cis_probe_stat.results | map(attribute='stat'))) }}"
+    banner: "{{ dict(cis_probe_banner.results | map(attribute='item') | zip(cis_probe_banner.results | map(attribute='content', default='') | map('b64decode'))) }}"
+    # true = compliant, false = not compliant, none = the control does not apply on this host
+    ok:
+      7.1-passwd: "{{ [st['/etc/passwd'].pw_name, st['/etc/passwd'].gr_name, st['/etc/passwd'].mode] == ['root', 'root', '0644'] }}"
+      7.1-group: "{{ [st['/etc/group'].pw_name, st['/etc/group'].gr_name, st['/etc/group'].mode] == ['root', 'root', '0644'] }}"
+      7.1-shadow: "{{ st['/etc/shadow'].mode | int(base=8) % 8 == 0 }}"
+      7.1-gshadow: "{{ (st['/etc/gshadow'].mode | int(base=8) % 8 == 0) if st['/etc/gshadow'].exists else none }}"
+      1.6-issue: "{{ banner['/etc/issue'] is not search(cis_probe_os_escapes) }}"
+      1.6-issue.net: "{{ banner['/etc/issue.net'] is not search(cis_probe_os_escapes) }}"
+      6.3-auditctl: "{{ st['/usr/sbin/auditctl'].exists or st['/sbin/auditctl'].exists }}"
+    exception: "{{ cis_probe_exceptions | selectattr('id', 'equalto', item.id) | first | default({}) }}"
+  ansible.builtin.set_fact:
+    cis_probe_findings: >-
+      {{ cis_probe_findings + [item | combine({
+           'status': 'excepted' if exception
+                     else 'out-of-profile' if item.level > cis_probe_level | int
+                     else 'not-applicable' if ok[item.id] is none
+                     else 'pass' if ok[item.id] | bool
+                     else 'fail',
+           'reason': exception.reason | default('')})] }}
+  loop: "{{ cis_probe_controls }}"
+  loop_control:
+    label: "{{ item.id }}"

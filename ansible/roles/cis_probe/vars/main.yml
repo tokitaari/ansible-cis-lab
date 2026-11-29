@@ -1,0 +1,12 @@
+---
+# The controls this probe reports. Same fields as a finding of the 5.01 role.
+cis_probe_controls:
+  - {id: "7.1-passwd", level: 1, title: /etc/passwd is owned by root:root with mode 0644}
+  - {id: "7.1-group", level: 1, title: /etc/group is owned by root:root with mode 0644}
+  - {id: "7.1-shadow", level: 1, title: /etc/shadow is not readable by others}
+  - {id: "7.1-gshadow", level: 1, title: /etc/gshadow is not readable by others}
+  - {id: "1.6-issue", level: 1, title: /etc/issue contains no OS information escapes}
+  - {id: "1.6-issue.net", level: 1, title: /etc/issue.net contains no OS information escapes}
+  - {id: "6.3-auditctl", level: 2, title: auditctl is installed}
+# getty escapes that print OS information into a banner: \m machine, \r release, \s system, \v version
+cis_probe_os_escapes: '\\[mrsv]'
