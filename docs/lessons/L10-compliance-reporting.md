@@ -220,7 +220,7 @@ The results live in variables of each host. A play on `localhost` reads them thr
 (L00), looping over `groups['targets']`. Variables set in an earlier play are still there in a
 later play of the same run (tested). A host that failed, was unreachable or was left out by `-l`
 has no such variable, and an unguarded read stops the report play with `object of type
-'HostVarsVars' has no attribute '...'` (the wording is from ansible-core 2.21). Guard the read -
+'HostVarsVars' has no attribute '...'` (the wording is from ansible-core 2.22). Guard the read -
 and do not just skip such hosts: a report that silently omits a host reads as "all fine". List
 them as *no data*.
 

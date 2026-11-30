@@ -66,7 +66,7 @@ in `stats.custom` sind Ansibles markierte Typen (`_AnsibleTaggedDict`, `_Ansible
 
 #### Aktivierung, Optionen und Fehler, die nicht scheitern lassen
 `CALLBACK_NEEDS_ENABLED = True` hält den Callback still, bis `ANSIBLE_CALLBACKS_ENABLED` ihn nennt.
-Schritt 7 des Checks läuft einmal mit *nicht gesetzter* Variable: Gemessen mit ansible-core 2.21
+Schritt 7 des Checks läuft einmal mit *nicht gesetzter* Variable: Gemessen mit ansible-core 2.22
 bringt ein leeres `ANSIBLE_CALLBACKS_ENABLED=` sogar einen Callback mit `NEEDS_ENABLED = False` zum
 Schweigen, also zeigt nur eine nicht gesetzte Variable den Unterschied. Eine `ansible.cfg` in
 `/lab/work/6.02` hilft nicht: Der Control-Node setzt `ANSIBLE_CONFIG`, und Ansible liest nur diese

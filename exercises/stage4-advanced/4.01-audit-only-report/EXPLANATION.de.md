@@ -112,7 +112,7 @@ keine echte Drift mehr. L10 legt die Zeit in den Dateinamen oder in ein Log.
 **Bonus - Kontrollen als Daten:** Eine Liste in Play-`vars` mit `ok: "{{ ... }}"` je Eintrag
 funktioniert: Play-Variablen werden verzögert pro Host ausgewertet und lieferten in unserem Test
 echte Booleans. Strings, die per `from_json` aus einer Datei kamen, blieben wörtlicher Text
-(ansible-core 2.21.6): Daten werden kein zweites Mal als Template ausgewertet. Die Registry von
+(ansible-core 2.22.0): Daten werden kein zweites Mal als Template ausgewertet. Die Registry von
 5.01 ist die größere Fassung dieser Idee, mit einer Task-Datei je Kontrolle.
 
 ### Weiterführend

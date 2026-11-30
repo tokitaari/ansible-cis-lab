@@ -45,7 +45,7 @@ Die Defaults sind die Schnittstelle (`cis_level`, die sshd-Werte, die Modulliste
 gegen jede andere Ebene. Die Plattformdaten (Dienstnamen, Gruppe und Modus von shadow,
 `cron.allow`-Unterstützung) lädt `include_vars` + `first_found` (`<os_family>.yml`, danach
 `default.yml`), und diese Ebene verhält sich anders als die `vars/main.yml` einer Rolle. Gemessen
-mit einer kleinen Testrolle (ansible-core 2.21.6):
+mit einer kleinen Testrolle (ansible-core 2.22.0):
 
 | Ebene | Schlägt | Im nächsten Play noch gesetzt |
 |---|---|---|

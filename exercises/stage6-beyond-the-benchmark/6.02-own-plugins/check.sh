@@ -272,7 +272,7 @@ report_check "$tmp/run.json" "$tmp/expected.json" || fail "the report does not m
 echo "--- enabling and the default path"
 mkdir -p "$tmp/off" "$tmp/on"
 # off: ANSIBLE_CALLBACKS_ENABLED unset - an empty value would also silence a callback that
-# does not need enabling (measured with ansible-core 2.21)
+# does not need enabling (measured with ansible-core 2.21 and 2.22)
 for mode in off on; do
   enable=(-u ANSIBLE_CALLBACKS_ENABLED)
   [[ $mode == on ]] && enable=(ANSIBLE_CALLBACKS_ENABLED=cis_report)

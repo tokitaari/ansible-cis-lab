@@ -179,6 +179,8 @@ In Playbooks liest du Facts aus dem Dictionary `ansible_facts`, in dem das Präf
 entfällt: `ansible_facts['os_family']`. Ansible legt die Namen mit Präfix standardmäßig auch als
 eigene Variablen an (`ansible_os_family`), aber das ist eine Einstellung
 (`inject_facts_as_vars`), die man abschalten kann; `ansible_facts[...]` funktioniert immer.
+Seit ansible-core 2.22 gibt ein Play, das einen solchen Namen liest, eine Deprecation-Warnung aus:
+Das Anlegen soll nicht mehr die Vorgabe sein, und die Warnung nennt ansible-core 2.24 (gemessen).
 Facts treffen Plattformentscheidungen:
 
 ```yaml

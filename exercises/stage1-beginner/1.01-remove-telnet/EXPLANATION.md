@@ -17,7 +17,7 @@ The check looks at the package **name** only:
 #### `package` picks the manager
 `ansible.builtin.package` is an action plugin. It reads the fact `ansible_facts.pkg_mgr` (or the
 parameter `use:`) and runs the matching module: `apt`, `dnf` (`dnf5` on Fedora), `zypper`,
-`pacman` or `apk`. In ansible-core 2.21.6 the last three are redirected to `community.general`.
+`pacman` or `apk`. In ansible-core 2.22.0 the last three are redirected to `community.general`.
 It is the right tool for a plain install or removal. As soon as you need options of one manager
 (`autoremove`, `purge`, `update_cache`) you switch to the specific module; `service` and
 `systemd` follow the same idea in [1.04](../1.04-disable-ftp-server/README.md).

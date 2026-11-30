@@ -49,7 +49,7 @@ answers. L01 belongs to no single exercise: read it after L00. The [glossary](GL
 | [L09 - Auditing and integrity: auditd, AIDE and long-running tasks](lessons/L09-auditing-and-integrity.md) | 3.04, 4.08 | ~35 min |
 | [L10 - Compliance reporting: audit mode, enforce mode and custom facts](lessons/L10-compliance-reporting.md) | 4.01, 4.05, 5.01 | ~30 min |
 | [L11 - Profiles, exceptions and data-driven roles: one role, many audiences](lessons/L11-profiles-exceptions-and-data-driven-roles.md) | 4.02, 4.03 | ~35 min |
-| [L12 - Secrets with Ansible Vault: keeping a password out of Git and out of the log](lessons/L12-secrets-with-ansible-vault.md) | 4.04 | ~30 min |
+| [L12 - Secrets with Ansible Vault: keeping a password out of Git and out of the log](lessons/L12-secrets-with-ansible-vault.md) | 4.04 | ~35 min |
 | [L13 - Host firewall with nftables: changing the rules you reach the host through](lessons/L13-host-firewall-nftables.md) | 4.07 | ~30 min |
 | [L14 - Production rollout: failure handling, preflight, batches and community roles](lessons/L14-production-rollout.md) | 5.02, 5.03 | ~35 min |
 | [L15 - System logging: journald, rsyslog and BusyBox syslogd](lessons/L15-system-logging.md) | 4.09 | ~25 min |

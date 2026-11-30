@@ -390,7 +390,7 @@ still answered over the old connection. So a task that merely succeeds proves no
 whether you could connect anew.
 
 **Piece 4: `wait_for_connection` is the test.** The module keeps trying until a connection works
-and a ping through it succeeds. Its defaults in ansible-core 2.21.6: `timeout` 600 seconds,
+and a ping through it succeeds. Its defaults in ansible-core 2.22.0: `timeout` 600 seconds,
 `connect_timeout` 5, `sleep` 1, `delay` 0. When it gives up, the task fails with
 `timed out waiting for ping module test` followed by the connection error. It opens a connection
 of its own for every attempt: in the same lock-out test it failed both with and without a

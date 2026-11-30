@@ -43,7 +43,7 @@ Drei Details entscheiden, ob das funktioniert.
 **Der Typ.** `-e name=value` kommt immer als String an. In einem Test war `-e lesson11_level=2`
 ein `str` und `-e '{"lesson11_level": 2}'` ein `int`; eine Zahl in einer YAML-Datei wie
 `defaults/main.yml` ist ein `int`. `when: lesson11_level >= 2` mit dem String bricht den Play ab
-mit `'>=' not supported between instances of '_AnsibleTaggedStr' and 'int'` (ansible-core 2.21.6).
+mit `'>=' not supported between instances of '_AnsibleTaggedStr' and 'int'` (ansible-core 2.22.0).
 Konvertiere dort, wo du vergleichst, mit `| int`, dann geht die Kommandozeile in beiden Formen.
 
 **Der Block.** Ein `when` an einem Block wird an jeden Task darin weitergegeben, und jeder Task
@@ -183,7 +183,7 @@ Feldnamen und gibt aus, was Ansible aus den Daten macht.
 ```
 
 Speichere sie als `waivers.yml` und führe `ansible-playbook waivers.yml` aus. Vier Tatsachen
-ergeben sich daraus (alle mit ansible-core 2.21.6 gemessen):
+ergeben sich daraus (alle mit ansible-core 2.22.0 gemessen):
 
 - Das unquotierte `2027-01-31` ist ein **Datum**-Objekt, das quotierte ein **String**.
   `to_datetime` will Text: Beim Datum scheitert es mit `strptime() argument 1 must be str, not

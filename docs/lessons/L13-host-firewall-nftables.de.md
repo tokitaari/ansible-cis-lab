@@ -398,7 +398,7 @@ zu sshd verwarf, antwortete eine gewöhnliche `ping`-Aufgabe trotzdem über die 
 Aufgabe, die bloß gelingt, beweist also nichts darüber, ob du dich neu verbinden könntest.
 
 **Baustein 4: `wait_for_connection` ist der Test.** Das Modul versucht es, bis eine Verbindung
-funktioniert und ein Ping durch sie gelingt. Seine Vorgaben in ansible-core 2.21.6: `timeout` 600
+funktioniert und ein Ping durch sie gelingt. Seine Vorgaben in ansible-core 2.22.0: `timeout` 600
 Sekunden, `connect_timeout` 5, `sleep` 1, `delay` 0. Gibt es auf, scheitert die Aufgabe mit
 `timed out waiting for ping module test`, gefolgt vom Verbindungsfehler. Es öffnet für jeden
 Versuch eine eigene Verbindung: Im selben Aussperr-Test scheiterte es mit und ohne ein

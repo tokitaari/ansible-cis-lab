@@ -40,7 +40,7 @@ is a *plugin type* with a directory name of its own:
 | lookup | `lookup_plugins/` | `lookup('name', ...)` |
 | callback | `callback_plugins/` | reacts to events of the run (task started, host failed, run ended) |
 
-Ansible finds a plugin in four places, measured with ansible-core 2.21:
+Ansible finds a plugin in four places, measured with ansible-core 2.22:
 
 - next to the **playbook file**: `filter_plugins/` in the directory of `site.yml` (a playbook read
   from `/dev/stdin` has no such directory);
@@ -240,7 +240,7 @@ one instance per run and calls its methods in order.
 `CALLBACK_NEEDS_ENABLED = True` means: the callback runs only when its name is in
 `callbacks_enabled` (`ANSIBLE_CALLBACKS_ENABLED`, a comma-separated list). Without the constant,
 Ansible runs it whenever it finds it - every playbook next to that directory would write the
-callback's files. Measured with ansible-core 2.21: an *empty* `ANSIBLE_CALLBACKS_ENABLED=` also
+callback's files. Measured with ansible-core 2.22: an *empty* `ANSIBLE_CALLBACKS_ENABLED=` also
 kept such a callback quiet; only an unset variable let it run.
 
 In the lab, enable a callback with the environment variable, not with an `ansible.cfg` next to the

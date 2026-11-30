@@ -42,10 +42,10 @@ loads what it finds, so the layout is the interface.
 | `meta/main.yml` | always | Galaxy metadata, role dependencies |
 | `templates/`, `files/` | on demand | found by *name* from `template` and `copy` |
 
-`ansible-galaxy role init <name>` writes a skeleton: `README.md`, `defaults/`, `handlers/`,
-`meta/`, `tasks/`, `tests/` and `vars/` (checked with ansible-core 2.21; no `templates/` or
-`files/`). Empty files are fine: a role whose `defaults/main.yml` is empty, only `---`, or only
-a comment still runs.
+`ansible-galaxy role init <name>` writes a skeleton: `README.md`, `defaults/`, `files/`,
+`handlers/`, `meta/`, `tasks/`, `templates/`, `tests/` and `vars/` (checked with ansible-core
+2.21.6 and 2.22.0; `files/` and `templates/` stay empty). Empty files are fine: a role whose
+`defaults/main.yml` is empty, only `---`, or only a comment still runs.
 
 The examples of this lesson use a small demo role, `demo_stamp`. It renders a file whose
 template depends on the host and reports what it did. Build it in a scratch directory on the

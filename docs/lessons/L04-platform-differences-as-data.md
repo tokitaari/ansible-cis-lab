@@ -158,7 +158,7 @@ module's own default applies; `| mandatory('message')` fails with a message of y
 `default` also swallows a *typo* in a variable name, so use it only where the value is truly
 optional.
 
-A `when` is a Jinja2 expression without braces, and in ansible-core 2.21 it must produce a
+A `when` is a Jinja2 expression without braces, and in ansible-core 2.22 it must produce a
 boolean: `when: "'yes'"` fails with "Conditionals must have a boolean result". Write the
 comparison out (`when: answer == 'yes'`).
 

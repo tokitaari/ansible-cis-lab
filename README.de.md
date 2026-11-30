@@ -9,7 +9,7 @@ Multi-Distro-Rolle mit Audit-Modus, Ausnahmen und gestaffeltem Rollout.
 ```
               ┌─────────────────────────── Netzwerk "lab" 172.31.250.0/24 ──────────────────────────┐
   du ──► control  ──ssh──►  debian · ubuntu · rocky · alma · fedora · opensuse · arch · alpine
-        (ansible-core 2.21,     systemd als PID 1 ................................ OpenRC (busybox init)
+        (ansible-core 2.22,     systemd als PID 1 ................................ OpenRC (busybox init)
          Lint, lab-CLI)         beim ersten Start absichtlich nicht konform
 ```
 
