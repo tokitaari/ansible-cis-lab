@@ -46,7 +46,7 @@ lesson is about what that catches and what is left. First the mechanics.
 ### Vault: files, passwords, ids
 
 A vault file is a text file whose first line is a header and whose body is hex. In the lab
-(ansible-core 2.22.0) the header reads `$ANSIBLE_VAULT;1.1;AES256`. The cipher is AES-256 in
+(ansible-core 2.22.1) the header reads `$ANSIBLE_VAULT;1.1;AES256`. The cipher is AES-256 in
 counter mode with an HMAC-SHA256 over the result, and the key is derived from the vault password
 with PBKDF2 (read from `ansible/parsing/vault/__init__.py` of that version). Two consequences
 matter in practice. The file can be attacked offline by anyone who has it, so the strength of the
@@ -193,7 +193,7 @@ So a stable hash needs a salt that you control. Four points come with that:
   `shadow` files and lets one precomputed table serve all hosts. A salt that differs per host
   but is derived from something stable stays repeatable and avoids that. How you derive it is
   your design; it must produce a valid salt and must not change between runs.
-- **The control node.** In ansible-core 2.22.0 `password_hash` uses the libxcrypt library of the
+- **The control node.** In ansible-core 2.22.1 `password_hash` uses the libxcrypt library of the
   control node when it is there (`-vv` prints `Using CryptHash to hash input with
   'sha512_crypt'`) and passlib only as a fallback. With libxcrypt the salt you pass is only
   seed material that the library turns into the salt it writes: the input `demosalt1234` ended up
@@ -220,7 +220,7 @@ inside longer strings. ansible-core 2.21 and older have no such layer. The secon
 module declares which of its arguments are sensitive and masks them in the result. Of the modules
 tested, `user` masks `password` (the result shows `"password": "NOT_LOGGING_PASSWORD"`, and
 neither the hash nor the plaintext showed up in `-v`, `-vvv`, `--diff` or in the output of a
-failing task, with 2.21.6 and with 2.22.0), and `copy` masks `content`. The third layer is the
+failing task, with 2.21.6 and with 2.22.1), and `copy` masks `content`. The third layer is the
 task keyword `no_log: true`, which hides the whole result. It matters wherever a secret is not a
 value Ansible knows, or not in the form it knows: on a command line, in a `copy` that is shown with
 `--diff`, in a variable that a later task prints or changes. The play below puts a secret in five
@@ -281,14 +281,14 @@ Save it as `/tmp/lesson12/leak.yml` and run it with `--diff` (a second run repor
 ansible-playbook leak.yml --vault-password-file .vault-pass --diff
 ```
 
-With ansible-core 2.22.0 the first task shows `+token=$REDACTED$` in its diff; with 2.21.6 the
+With ansible-core 2.22.1 the first task shows `+token=$REDACTED$` in its diff; with 2.21.6 the
 same diff showed `+token=tok-4711`. The `copy` module masks the content in the result as well: at
 `-v` and `-vvv` the secret did not appear. The second task prints neither a diff nor a result
 (`no_log` suppresses the diff too; `diff: false` on the task does the same for the diff alone).
 The fourth task prints `token=$REDACTED$`: `no_log` stopped only *that* earlier task from
 printing, the registered variable still holds the value, and only the masking keeps the `debug`
 from showing it. With 2.21.6 it printed `token=tok-4711`, and so did `ansible-inventory --list`
-(the decrypted value of a vaulted group variable) and `debug` with `var:`; 2.22.0 masks both. The
+(the decrypted value of a vaulted group variable) and `debug` with `var:`; 2.22.1 masks both. The
 last task is the lesson's point: masking compares exact strings, and `b64encode` makes a new one.
 The task prints `dG9rZW49dG9rLTQ3MTE=`, and `printf dG9rZW49dG9rLTQ3MTE= | base64 -d` gives back
 `token=tok-4711`. The same goes for `upper` or a slice of the value (both measured), and for the
@@ -298,7 +298,7 @@ secret-bearing task, and do not register it unless the next task needs it.
 Masking has two side effects. A `debug` cannot show a registered secret any more, at any
 verbosity, and there is no switch for a single task; to look at a value while debugging, write it
 into a file on a throwaway host and read it there. And a short secret is masked wherever it
-occurs: with a vaulted value `an`, ansible-core 2.22.0 printed `TASK [$REDACTED$sible.builtin.debug]`,
+occurs: with a vaulted value `an`, ansible-core 2.22.1 printed `TASK [$REDACTED$sible.builtin.debug]`,
 showed a changed task as `ok`, wrote `ch$REDACTED$ged=2` into the recap, and a `debug` printed
 nothing at all, because the keys of its own result were masked. Vault only values that are long and
 do not occur in ordinary text. The vault password is registered too: a `debug` whose text contained
@@ -308,7 +308,7 @@ Three more details. In a loop, `no_log` also hides the item: the label becomes
 `(censored due to no_log)`. A failure inside a `no_log` task is reported without its cause, only
 `Module failed: The command exited with a non-zero return code.`, so a broken task is hard to
 debug. And a command line is printed by modules that echo it back: a `command` with the secret in
-its argument showed it at `-v` and in its failure message with 2.21.6 (2.22.0 prints `$REDACTED$`
+its argument showed it at `-v` and in its failure message with 2.21.6 (2.22.1 prints `$REDACTED$`
 in its place). The usual compromise is a variable that decides:
 
 ```yaml
@@ -329,11 +329,11 @@ in its place). The usual compromise is a variable that decides:
 
 Save it as `/tmp/lesson12/nolog.yml`. The default run prints a `censored` message for the
 failure; `-e lesson12_show=true` prints the whole result: the message and the command line, with
-the token as `$REDACTED$` (2.22.0) or as `tok-4711` (2.21.6). Use the second form on a throwaway
+the token as `$REDACTED$` (2.22.1) or as `tok-4711` (2.21.6). Use the second form on a throwaway
 host only, and never in CI: masking misses a changed copy, and an older control node masks
 nothing. A global switch exists (`ANSIBLE_NO_LOG=true`; the diff of `leak.yml` showed no secret
 with it), but it hides the details of every task, the ones you want to read included; the keyword
-with a variable decides per task. All of these results are from ansible-core 2.22.0, compared with
+with a variable decides per task. All of these results are from ansible-core 2.22.1, compared with
 2.21.6; which module arguments are masked is decided per module and can differ for others or in
 other versions, so look at the output of a test run before relying on it.
 

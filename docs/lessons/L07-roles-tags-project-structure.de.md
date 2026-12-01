@@ -46,7 +46,7 @@ Schnittstelle.
 
 `ansible-galaxy role init <name>` schreibt ein Grundgerüst: `README.md`, `defaults/`, `files/`,
 `handlers/`, `meta/`, `tasks/`, `templates/`, `tests/` und `vars/` (geprüft mit ansible-core 2.21.6
-und 2.22.0; `files/` und `templates/` bleiben leer). Leere Dateien sind in Ordnung: Eine Rolle,
+und 2.22.1; `files/` und `templates/` bleiben leer). Leere Dateien sind in Ordnung: Eine Rolle,
 deren `defaults/main.yml` leer ist, nur `---` enthält oder nur einen Kommentar, läuft trotzdem.
 
 Die Beispiele dieser Lektion verwenden eine kleine Demo-Rolle, `demo_stamp`. Sie erzeugt eine

@@ -335,12 +335,13 @@ that needs five seconds and shows that the start task does not wait for it:
 ```
 
 The first number includes two clock reads over SSH and stays below the job's five seconds (two to
-three seconds on the lab targets); the marker appears after about eight: the job runs on its own. Whether it also survives the loss of the
-connection depends on how it was started. In a test over the `ssh` connection to a local sshd
-(ansible-core 2.21.6, one machine), the connection was killed two seconds after the start: jobs
-started by `shell` (plain `&` and `nohup`) and by an `async` task with `poll: 0` still finished,
-a job started by `raw` did not run to the end (the cause was not investigated). The lesson for a
-rollback is to test it, deliberately and on every platform you use, and not to assume it.
+three seconds on the lab targets); the marker appears after about eight: the job runs on its own.
+Whether it also survives the loss of the connection depends on how it was started. In two tests
+over `ssh` (ansible-core 2.21.6 against a local sshd on one machine, and 2.22.1 against the lab's
+debian target), the connection was killed two seconds after the start: jobs started by `shell`
+(plain `&` and `nohup`) and by an `async` task with `poll: 0` still finished, a job started by
+`raw` did not run to the end (the cause was not investigated). The lesson for a rollback is to test
+it, deliberately and on every platform you use, and not to assume it.
 
 **Piece 2: `async` starts a job, but nothing cancels it.** L09 introduced `async` and
 `async_status`. `async_status` has two modes, `status` and `cleanup`, and no way to stop a job:
@@ -390,7 +391,7 @@ still answered over the old connection. So a task that merely succeeds proves no
 whether you could connect anew.
 
 **Piece 4: `wait_for_connection` is the test.** The module keeps trying until a connection works
-and a ping through it succeeds. Its defaults in ansible-core 2.22.0: `timeout` 600 seconds,
+and a ping through it succeeds. Its defaults in ansible-core 2.22.1: `timeout` 600 seconds,
 `connect_timeout` 5, `sleep` 1, `delay` 0. When it gives up, the task fails with
 `timed out waiting for ping module test` followed by the connection error. It opens a connection
 of its own for every attempt: in the same lock-out test it failed both with and without a

@@ -48,7 +48,7 @@ abfängt und was bleibt. Zuerst die Mechanik.
 ### Vault: Dateien, Passwörter, IDs
 
 Eine Vault-Datei ist eine Textdatei, deren erste Zeile ein Header ist und deren Rumpf aus
-Hexadezimalzeichen besteht. Im Lab (ansible-core 2.22.0) lautet der Header
+Hexadezimalzeichen besteht. Im Lab (ansible-core 2.22.1) lautet der Header
 `$ANSIBLE_VAULT;1.1;AES256`. Die Chiffre ist AES-256 im Zählermodus mit einem HMAC-SHA256 über das
 Ergebnis, und der Schlüssel wird mit PBKDF2 aus dem Vault-Passwort abgeleitet (gelesen aus
 `ansible/parsing/vault/__init__.py` dieser Version). Zwei Folgen sind in der Praxis wichtig. Die
@@ -201,7 +201,7 @@ Ein stabiler Hash braucht also einen Salt, den du kontrollierst. Vier Punkte geh
   der pro Host verschieden, aber aus etwas Stabilem abgeleitet ist, bleibt wiederholbar und
   vermeidet das. Wie du ihn ableitest, ist dein Entwurf; er muss ein gültiger Salt sein und darf
   sich zwischen Läufen nicht ändern.
-- **Der Control-Node.** In ansible-core 2.22.0 benutzt `password_hash` die libxcrypt-Bibliothek des
+- **Der Control-Node.** In ansible-core 2.22.1 benutzt `password_hash` die libxcrypt-Bibliothek des
   Control-Nodes, wenn sie vorhanden ist (`-vv` gibt `Using CryptHash to hash input with
   'sha512_crypt'` aus), und passlib nur als Rückfall. Mit libxcrypt ist der übergebene Salt nur
   Ausgangsmaterial, aus dem die Bibliothek den Salt macht, den sie schreibt: Aus der Eingabe
@@ -231,7 +231,7 @@ was es ausgibt, durch `$REDACTED$`, auch innerhalb längerer Zeichenketten. ansi
 sensibel sind, und maskiert sie im Ergebnis. Von den getesteten Modulen maskiert `user` das
 `password` (das Ergebnis zeigt `"password": "NOT_LOGGING_PASSWORD"`, und weder Hash noch Klartext
 tauchten in `-v`, `-vvv`, `--diff` oder in der Ausgabe einer fehlschlagenden Task auf, mit 2.21.6
-und mit 2.22.0), und `copy` maskiert `content`. Die dritte Schicht ist das Task-Schlüsselwort
+und mit 2.22.1), und `copy` maskiert `content`. Die dritte Schicht ist das Task-Schlüsselwort
 `no_log: true`, das das ganze Ergebnis verbirgt. Es zählt überall dort, wo ein Geheimnis kein Wert
 ist, den Ansible kennt, oder nicht in der Form, die es kennt: in einer Kommandozeile, in einem
 `copy`, das mit `--diff` angezeigt wird, in einer Variable, die eine spätere Task ausgibt oder
@@ -292,7 +292,7 @@ Speichere es als `/tmp/lesson12/leak.yml` und führe es mit `--diff` aus (ein zw
 ansible-playbook leak.yml --vault-password-file .vault-pass --diff
 ```
 
-Mit ansible-core 2.22.0 zeigt die erste Task in ihrem Diff `+token=$REDACTED$`; mit 2.21.6 zeigte
+Mit ansible-core 2.22.1 zeigt die erste Task in ihrem Diff `+token=$REDACTED$`; mit 2.21.6 zeigte
 derselbe Diff `+token=tok-4711`. Das Modul `copy` maskiert den Inhalt auch im Ergebnis: Bei `-v`
 und `-vvv` tauchte das Geheimnis nicht auf. Die zweite Task gibt weder Diff noch Ergebnis aus
 (`no_log` unterdrückt auch den Diff; `diff: false` an der Task tut das für den Diff allein). Die
@@ -300,7 +300,7 @@ vierte Task gibt `token=$REDACTED$` aus: `no_log` hat nur *jene* frühere Task a
 gehindert, die registrierte Variable enthält den Wert weiter, und nur die Maskierung hält das
 `debug` davon ab, ihn zu zeigen. Mit 2.21.6 gab es `token=tok-4711` aus, ebenso `ansible-inventory
 --list` (den entschlüsselten Wert einer verschlüsselten Gruppenvariable) und `debug` mit `var:`;
-2.22.0 maskiert beides. Die letzte Task ist der Kern der Lektion: Die Maskierung vergleicht exakte
+2.22.1 maskiert beides. Die letzte Task ist der Kern der Lektion: Die Maskierung vergleicht exakte
 Zeichenketten, und `b64encode` erzeugt eine neue. Die Task gibt `dG9rZW49dG9rLTQ3MTE=` aus, und
 `printf dG9rZW49dG9rLTQ3MTE= | base64 -d` liefert wieder `token=tok-4711`. Dasselbe gilt für
 `upper` oder einen Ausschnitt des Werts (beides gemessen) und für die Datei auf dem Host, die den
@@ -311,7 +311,7 @@ Die Maskierung hat zwei Nebenwirkungen. Ein `debug` kann ein registriertes Gehei
 zeigen, bei keiner Ausführlichkeitsstufe, und es gibt keinen Schalter für eine einzelne Task; um
 einen Wert beim Debuggen anzusehen, schreib ihn auf einem Wegwerf-Host in eine Datei und lies ihn
 dort. Und ein kurzes Geheimnis wird überall maskiert, wo es vorkommt: Mit einem verschlüsselten Wert
-`an` gab ansible-core 2.22.0 `TASK [$REDACTED$sible.builtin.debug]` aus, zeigte eine geänderte
+`an` gab ansible-core 2.22.1 `TASK [$REDACTED$sible.builtin.debug]` aus, zeigte eine geänderte
 Task als `ok`, schrieb `ch$REDACTED$ged=2` in den Recap, und ein `debug` gab gar nichts aus, weil
 die Schlüssel seines eigenen Ergebnisses maskiert waren. Verschlüssele nur Werte, die lang sind und
 nicht in gewöhnlichem Text vorkommen. Auch das Vault-Passwort wird registriert: Ein `debug`, dessen
@@ -321,7 +321,7 @@ Drei weitere Einzelheiten. In einer Schleife verbirgt `no_log` auch das Element:
 `(censored due to no_log)`. Ein Fehler in einer `no_log`-Task wird ohne Ursache gemeldet, nur
 `Module failed: The command exited with a non-zero return code.`, sodass sich eine kaputte Task
 schwer debuggen lässt. Und eine Kommandozeile geben Module aus, die sie zurückmelden: Ein `command`
-mit dem Geheimnis im Argument zeigte es mit 2.21.6 bei `-v` und in seiner Fehlermeldung (2.22.0
+mit dem Geheimnis im Argument zeigte es mit 2.21.6 bei `-v` und in seiner Fehlermeldung (2.22.1
 gibt an seiner Stelle `$REDACTED$` aus). Der übliche Kompromiss ist eine Variable, die entscheidet:
 
 ```yaml
@@ -342,12 +342,12 @@ gibt an seiner Stelle `$REDACTED$` aus). Der übliche Kompromiss ist eine Variab
 
 Speichere es als `/tmp/lesson12/nolog.yml`. Der Standardlauf gibt für den Fehler eine
 `censored`-Meldung aus; `-e lesson12_show=true` gibt das ganze Ergebnis aus: die Meldung und die
-Kommandozeile, mit dem Token als `$REDACTED$` (2.22.0) oder als `tok-4711` (2.21.6). Benutze die
+Kommandozeile, mit dem Token als `$REDACTED$` (2.22.1) oder als `tok-4711` (2.21.6). Benutze die
 zweite Form nur auf einem Wegwerf-Host und nie in der CI: Die Maskierung übersieht eine veränderte
 Kopie, und ein älterer Control-Node maskiert gar nichts. Einen globalen Schalter gibt es
 (`ANSIBLE_NO_LOG=true`; der Diff von `leak.yml` zeigte damit kein Geheimnis), er verbirgt aber die
 Details jeder Task, auch die, die du lesen willst; das Schlüsselwort mit einer Variable entscheidet
-pro Task. Alle diese Ergebnisse stammen aus ansible-core 2.22.0, verglichen mit 2.21.6; welche
+pro Task. Alle diese Ergebnisse stammen aus ansible-core 2.22.1, verglichen mit 2.21.6; welche
 Modulargumente maskiert werden, entscheidet jedes Modul selbst und kann bei anderen Modulen oder in
 anderen Versionen abweichen, also sieh dir die Ausgabe eines Testlaufs an, bevor du dich darauf
 verlässt.

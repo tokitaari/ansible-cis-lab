@@ -44,7 +44,7 @@ password itself stays the same.
 
 #### no_log
 The `user` module masks `password` in its own output (`NOT_LOGGING_PASSWORD`). Measured with
-ansible-core 2.21.6 and 2.22.0: neither `-v`, `-vvv`, `--diff` nor a failing task printed the hash
+ansible-core 2.21.6 and 2.22.1: neither `-v`, `-vvv`, `--diff` nor a failing task printed the hash
 or the password. Since 2.22 Ansible also prints every value it decrypts from a vault as
 `$REDACTED$`. `no_log: true` stays a requirement anyway. Other modules do print what they are
 given, masking matches only the exact string (L12 shows a `debug` task that prints a `base64` copy

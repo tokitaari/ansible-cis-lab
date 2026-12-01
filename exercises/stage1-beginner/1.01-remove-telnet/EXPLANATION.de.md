@@ -17,7 +17,7 @@ Der Check schaut nur auf den **Paketnamen**:
 #### `package` wählt den Paketmanager
 `ansible.builtin.package` ist ein Action-Plugin. Es liest den Fakt `ansible_facts.pkg_mgr` (oder
 den Parameter `use:`) und ruft das passende Modul auf: `apt`, `dnf` (auf Fedora `dnf5`),
-`zypper`, `pacman` oder `apk`. In ansible-core 2.22.0 werden die letzten drei nach
+`zypper`, `pacman` oder `apk`. In ansible-core 2.22.1 werden die letzten drei nach
 `community.general` umgeleitet. Für eine einfache Installation oder Entfernung ist es das
 richtige Werkzeug. Sobald du Optionen eines Managers brauchst (`autoremove`, `purge`,
 `update_cache`), nimmst du das spezifische Modul; `service` und `systemd` folgen demselben Gedanken

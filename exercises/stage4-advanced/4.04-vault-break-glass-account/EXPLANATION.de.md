@@ -45,7 +45,7 @@ den neuen Hash-String. Das Passwort selbst bleibt gleich.
 
 #### no_log
 Das `user`-Modul maskiert `password` in seiner eigenen Ausgabe (`NOT_LOGGING_PASSWORD`). Gemessen
-mit ansible-core 2.21.6 und 2.22.0: weder `-v`, `-vvv`, `--diff` noch ein fehlschlagender Task
+mit ansible-core 2.21.6 und 2.22.1: weder `-v`, `-vvv`, `--diff` noch ein fehlschlagender Task
 druckten den Hash oder das Passwort. Seit 2.22 gibt Ansible außerdem jeden Wert, den es aus einem
 Vault entschlüsselt, als `$REDACTED$` aus. `no_log: true` bleibt trotzdem Pflicht. Andere Module
 geben aus, was man ihnen übergibt, die Maskierung trifft nur die exakte Zeichenkette (L12 zeigt

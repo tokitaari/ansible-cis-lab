@@ -1,8 +1,10 @@
 # Python packages of the control node - single source for the image (control/Dockerfile)
 # and CI (.github/workflows/release-check.yml, job "static"), so learners lint with exactly
 # what CI uses. Dependabot proposes updates; a bump needs: docker compose build control.
-# ansible 15.x = ansible-core 2.22 + curated collections (ansible.posix, community.general, ...)
+# ansible 15.x = ansible-core 2.22 + curated collections (ansible.posix, community.general, ...);
+# ansible-core is pinned too: ansible allows any 2.22.x, and the lessons name the measured version
 ansible==15.0.0
+ansible-core==2.22.1
 ansible-lint==26.11.1
 yamllint==1.38.0
 jmespath==1.1.0

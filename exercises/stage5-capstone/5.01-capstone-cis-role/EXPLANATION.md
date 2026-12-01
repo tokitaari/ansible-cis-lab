@@ -118,6 +118,7 @@ ubuntu and fedora (`guest`, 3.05) fail it too.
 | The audit recap shows `changed=14`-`20` | Check mode reports a would-be change as `changed` | Expected on fresh hosts; read the report |
 | 1.1.1 stays `fail` after an enforce run, `changed=1` on every run | another file in a `modprobe.d` directory sorts before `00-cis-<module>.conf` and wins | remove or rename that file; `modprobe --show-depends <module>` prints the rule in effect |
 | `--tags ...` selects nothing | the controls carry no tags, only the `always` tasks run | `cis_controls_only` |
+| `[DEPRECATION WARNING]: While processing '<<container>>': The 'skipped_reason' value is deprecated` | since ansible-core 2.22 a loop over an empty list (`cis_uid0_extra`, `cis_empty_password` on a clean host) carries that key, and `set_fact` copies the result into `cis_control_results` | harmless: nothing reads the key, and ansible-core 2.24 removes it; a `when` on the loop task that tests the list length avoids it (measured) |
 | The report shows old data | A failed run writes no report | Check the recap and the file time |
 | After `lab check 5.01` the report says `enforce` | The `--check` run rewrites it | Run the audit again for evidence |
 

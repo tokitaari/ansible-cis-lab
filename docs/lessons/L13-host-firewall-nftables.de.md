@@ -341,13 +341,13 @@ startet einen Job, der fünf Sekunden braucht, und zeigt, dass die Startaufgabe 
 
 Die erste Zahl enthält zwei Uhrablesungen über SSH und bleibt unter den fünf Sekunden des Jobs (auf
 den Lab-Targets zwei bis drei Sekunden); die Markierung erscheint nach etwa acht: Der Job läuft für
-sich. Ob er auch den Verlust der
-Verbindung überlebt, hängt davon ab, wie er gestartet wurde. In einem Test über die `ssh`-Verbindung
-zu einem lokalen sshd (ansible-core 2.21.6, ein Rechner) wurde die Verbindung zwei Sekunden nach
-dem Start getötet: Jobs, die `shell` (einfaches `&` und `nohup`) und eine `async`-Aufgabe mit
-`poll: 0` gestartet hatten, liefen trotzdem zu Ende, ein von `raw` gestarteter Job lief nicht zu
-Ende (die Ursache wurde nicht untersucht). Die Lehre für einen Rollback: Teste ihn gezielt und auf
-jeder Plattform, die du benutzt, und nimm es nicht einfach an.
+sich. Ob er auch den Verlust der Verbindung überlebt, hängt davon ab, wie er gestartet wurde. In
+zwei Tests über `ssh` (ansible-core 2.21.6 gegen einen lokalen sshd auf einem Rechner, und 2.22.1
+gegen das debian-Target des Labs) wurde die Verbindung zwei Sekunden nach dem Start getötet: Jobs,
+die `shell` (einfaches `&` und `nohup`) und eine `async`-Aufgabe mit `poll: 0` gestartet hatten,
+liefen trotzdem zu Ende, ein von `raw` gestarteter Job lief nicht zu Ende (die Ursache wurde nicht
+untersucht). Die Lehre für einen Rollback: Teste ihn gezielt und auf jeder Plattform, die du
+benutzt, und nimm es nicht einfach an.
 
 **Baustein 2: `async` startet einen Job, aber nichts bricht ihn ab.** L09 hat `async` und
 `async_status` eingeführt. `async_status` hat zwei Modi, `status` und `cleanup`, und keine
@@ -398,7 +398,7 @@ zu sshd verwarf, antwortete eine gewöhnliche `ping`-Aufgabe trotzdem über die 
 Aufgabe, die bloß gelingt, beweist also nichts darüber, ob du dich neu verbinden könntest.
 
 **Baustein 4: `wait_for_connection` ist der Test.** Das Modul versucht es, bis eine Verbindung
-funktioniert und ein Ping durch sie gelingt. Seine Vorgaben in ansible-core 2.22.0: `timeout` 600
+funktioniert und ein Ping durch sie gelingt. Seine Vorgaben in ansible-core 2.22.1: `timeout` 600
 Sekunden, `connect_timeout` 5, `sleep` 1, `delay` 0. Gibt es auf, scheitert die Aufgabe mit
 `timed out waiting for ping module test`, gefolgt vom Verbindungsfehler. Es öffnet für jeden
 Versuch eine eigene Verbindung: Im selben Aussperr-Test scheiterte es mit und ohne ein

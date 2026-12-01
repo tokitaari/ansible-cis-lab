@@ -35,7 +35,7 @@ zeigt `changed: [a -> localhost]`, der zweite Lauf ist `ok`). Zwei Plays lesen s
 #### Wie ein fehlender Fact aussieht
 Ein Host, der keine Facts geliefert hat, ist entweder `UNREACHABLE` (keine SSH-Verbindung) oder
 `FAILED` (zum Beispiel Alpine ohne Python, siehe 0.02). In beiden Fällen war er in Play 1, und
-sein `ansible_facts` ist ein leeres Dict (gemessen mit ansible-core 2.22.0). Das Lesen von
+sein `ansible_facts` ist ein leeres Dict (gemessen mit ansible-core 2.22.1). Das Lesen von
 `f.distribution` stoppt dann Play 2:
 
 ```
