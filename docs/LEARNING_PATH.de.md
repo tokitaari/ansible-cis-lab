@@ -55,6 +55,7 @@ auf die Abschnitte der Lektionen.
 | [L14 - Rollout in Produktion: Fehlerbehandlung, Vorabprüfung, Wellen und Community-Rollen](lessons/L14-production-rollout.de.md) | 5.02, 5.03 | ~35 Min. |
 | [L15 - Systemprotokollierung: journald, rsyslog und BusyBox-syslogd](lessons/L15-system-logging.de.md) | 4.09 | ~25 Min. |
 | [L16 - Paketsignaturen: apt, dnf, zypper, pacman und apk](lessons/L16-package-signatures.de.md) | 4.10 | ~25 Min. |
+| [L17 - Was die Container nicht zeigen: Partitionen, MAC, Bootloader und Zeit](lessons/L17-what-containers-cannot-show.de.md) | - | ~30 Min. |
 | [L18 - Rollen testen: Molecule, testinfra und Tests, die scheitern können](lessons/L18-testing-roles.de.md) | 6.01 | ~20 Min. |
 | [L19 - Eigene Plugins: Filter und Callbacks](lessons/L19-own-plugins.de.md) | 6.02 | ~25 Min. |
 | [L20 - Execution Environments: der Control-Node als Container-Image](lessons/L20-execution-environments.de.md) | 6.03 | ~20 Min. |

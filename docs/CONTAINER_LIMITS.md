@@ -64,3 +64,5 @@ is the switch the reference solutions use. The same code does the full job on re
 The roles are written to run on VMs unchanged: set `lab_in_container: false` in your own
 inventory and the guarded tasks (module unloading, global sysctls, auditd service) become
 active. A Vagrant/libvirt or cloud VM per distribution is the natural next step after the lab.
+Lesson [L17](lessons/L17-what-containers-cannot-show.md) explains what the four areas marked
+*not possible* above report in the targets and what they need on a VM.

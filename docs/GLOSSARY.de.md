@@ -88,6 +88,7 @@ verweist auf den Abschnitt der Lektion, der ihn ausführlich erklärt. Im Lab ö
 - **gate** - Eine Prüfung am Anfang eines Rollouts, die ohne ausdrückliche Bestätigung nicht weitermacht: eine Variable ohne Default und ein `assert`. ([L14](lessons/L14-production-rollout.de.md#vorabprüfung-und-gate-prüfen-bevor-du-änderst))
 - **`gpgcheck`** - Option von dnf, dnf5 und zypper: die Signatur jedes Pakets gegen die importierten Schlüssel prüfen. Sie steht in `[main]` und in jedem Repository-Abschnitt, und der Wert im Repository gewinnt; dnf5 nennt sie `pkg_gpgcheck`. ([L16](lessons/L16-package-signatures.de.md#dnf-und-dnf5-gpgcheck-an-zwei-stellen))
 - **`group_vars` / `host_vars`** - Verzeichnisse neben dem Inventar oder dem Playbook; eine Datei mit dem Namen einer Gruppe oder eines Hosts setzt Variablen für sie. ([L04](lessons/L04-platform-differences-as-data.de.md#woher-variablen-kommen))
+- **GRUB password** (GRUB-Passwort) - Ein Superuser und ein PBKDF2-Hash (`password_pbkdf2`, erzeugt mit `grub-mkpasswd-pbkdf2`), nach denen GRUB fragt, bevor jemand die Starteinträge ändert; mit `--unrestricted` starten die Einträge weiter ohne. ([L17](lessons/L17-what-containers-cannot-show.de.md#der-bootloader))
 
 ## H
 
@@ -122,9 +123,11 @@ verweist auf den Abschnitt der Lektion, der ihn ausführlich erklärt. Im Lab ö
 - **`listen` (handlers)** - Handler-Schlüsselwort: Mehrere Handler hören auf ein Thema, ein Task benachrichtigt das Thema, und die Handler laufen in der Reihenfolge des Abschnitts `handlers:`. ([L15](lessons/L15-system-logging.de.md#handler-die-zusammengehören-listen))
 - **`login.defs`** - Vorgaben der shadow-Werkzeuge für neue Konten: Passwort-Alterung (`PASS_MAX_DAYS`, ...) und Hash-Verfahren (`ENCRYPT_METHOD`). Bestehende Konten behalten ihre Werte. ([L08](lessons/L08-accounts-and-pam.de.md#alterung-hashing-und-woher-vorgaben-kommen))
 - **loop** (Schleife) - `loop:` wiederholt einen Task für jedes Element einer Liste; `item` ist das aktuelle Element. ([L04](lessons/L04-platform-differences-as-data.de.md#schleifen-über-daten))
+- **LSM** - Linux Security Module: ein in den Kernel eingebautes Sicherheits-Framework wie SELinux oder AppArmor; `/sys/kernel/security/lsm` listet die aktiven. Ein Container nutzt die des Hosts. ([L17](lessons/L17-what-containers-cannot-show.de.md#mandatory-access-control-selinux-und-apparmor))
 
 ## M
 
+- **MAC** (Mandatory Access Control) - Regeln aus einer Policy, die kein Eigentümer einer Datei ändern kann, nicht einmal root - SELinux-Labels, AppArmor-Profile. Das Gegenstück zu den vom Eigentümer gesetzten Dateirechten. ([L17](lessons/L17-what-containers-cannot-show.de.md#mandatory-access-control-selinux-und-apparmor))
 - **management channel** (Verwaltungskanal) - Der Weg, über den du einen Host verwaltest - SSH und sudo. Ein Fehler dort sperrt dich aus, darum brauchen diese Änderungen die meiste Sorgfalt. ([L03](lessons/L03-base-hardening.de.md#sudo-drop-ins-reihenfolge-und-der-verwaltungskanal))
 - **mask (drop-in)** (Maskieren) - Eine Datei in `/etc` mit dem Namen eines Hersteller-Drop-ins ersetzt es; ein Symlink dieses Namens auf `/dev/null` entfernt es. `systemd-analyze cat-config` zeigt das Ergebnis. ([L15](lessons/L15-system-logging.de.md#journald-dateien-drop-ins-und-der-wirksame-wert))
 - **`max_fail_percentage`** - Play-Schlüsselwort: beendet den Lauf, wenn mehr als dieser Anteil der Hosts in der aktuellen Welle gescheitert ist. ([L14](lessons/L14-production-rollout.de.md#fehlersemantik-wer-hält-an-wenn-etwas-scheitert))
@@ -132,6 +135,7 @@ verweist auf den Abschnitt der Lektion, der ihn ausführlich erklärt. Im Lab ö
 - **`modprobe.d`** - Konfigurationsverzeichnisse von `modprobe`. `install <modul> /bin/false` stoppt das Laden über den Namen; kmod liest die Dateien in Namensreihenfolge und nimmt die erste `install`-Zeile, die es findet. ([L05](lessons/L05-kernel-modules-and-sysctl.de.md#kernelmodule-wer-sie-lädt-und-was-modprobed-stoppen-kann))
 - **module** (Modul) - Die Arbeitseinheit: Ansible kopiert es auf das Target und führt es mit Python aus (außer `raw`), es meldet `ok`, `changed` oder `failed`. ([L00](lessons/L00-lab-and-ansible-basics.de.md#wie-ein-modul-läuft))
 - **Molecule** - Test-Framework für Rollen: führt die Testsequenz eines Szenarios aus (converge, idempotence, verify ...), gegen Testinstanzen oder Hosts, die es schon gibt. ([L18](lessons/L18-testing-roles.de.md#molecule-szenarien-und-sequenzen))
+- **mount options** (Mount-Optionen) - Schalter, die der Kernel auf einen ganzen Mount anwendet: `nodev` ignoriert Gerätedateien, `nosuid` ignoriert Set-User-ID-Bits, `noexec` verweigert den Start von Programmen. Die wirksamen Optionen stehen in `/proc/self/mounts`; `ansible_facts.mounts` lässt `tmpfs`-Mounts weg. ([L17](lessons/L17-what-containers-cannot-show.de.md#partitionen-und-mount-optionen))
 - **mutation testing** (Mutationstesten) - Absichtlich verletzen, was ein Test prüft, um ihn scheitern zu sehen. Ein Test, der grün bleibt, wenn sein Gegenstand kaputt ist, prüft nichts. ([L18](lessons/L18-testing-roles.de.md#sollwerte-und-tests-die-scheitern-können))
 
 ## N
@@ -139,6 +143,7 @@ verweist auf den Abschnitt der Lektion, der ihn ausführlich erklärt. Im Lab ö
 - **namespaced parameter** - Ein sysctl-Schlüssel mit einer Kopie pro Namespace (die meisten `net.*`-Schlüssel): ein Container kann seinen eigenen setzen. Ein globaler Schlüssel gehört dem Host-Kernel und wird geteilt. ([L05](lessons/L05-kernel-modules-and-sysctl.de.md#ein-kernel-viele-sichten-namespaced-und-globale-parameter))
 - **nftables** - Der Linux-Paketfilter (`nft`): Tabellen enthalten Chains, Chains enthalten Regeln. Eine mit `nft -f` geladene Datei wird als eine Transaktion angewandt - alles oder nichts. ([L13](lessons/L13-host-firewall-nftables.de.md#wer-regeln-schreibt-tabellen-hooks-und-deine-eigene-tabelle))
 - **`no_log`** - Verbirgt die Argumente und das Ergebnis eines Tasks in der Ausgabe. Ein Geheimnis, das ein Template in eine Datei schreibt, hält es nicht auf. ([L12](lessons/L12-secrets-with-ansible-vault.de.md#no_log-was-es-verbirgt-und-was-nicht))
+- **NTS** (Network Time Security) - Authentifiziert die Antworten eines Zeitservers mit aus TLS abgeleiteten Schlüsseln, sodass ein gefälschter Server die Uhr nicht verstellen kann. chrony unterstützt es; Ubuntu aktiviert es seit 25.10 standardmäßig. ([L17](lessons/L17-what-containers-cannot-show.de.md#zeitsynchronisation))
 
 ## P
 

@@ -17,7 +17,7 @@ audit mode, exceptions and staged rollout.
 |---|---|
 | **Targets** | Debian 13, Ubuntu 26.04, Rocky 10, AlmaLinux 10, Fedora 44, openSUSE Leap 16, Arch (rolling), Alpine 3.24 |
 | **Exercises** | 36 in 7 stages, ~35 h, each with goal, background, requirements, 3 graded hints, bonus, reference solution, explanation, automatic check |
-| **Lessons** | 20 self-study lessons (L00-L16, L18-L20, ~9 h reading) - concepts before the exercises, platform differences, pitfalls, self-check: `lab lesson`; a [glossary](docs/GLOSSARY.md) of the terms (`lab docs glossary`) |
+| **Lessons** | 21 self-study lessons (L00-L20, ~10 h reading) - concepts before the exercises, platform differences, pitfalls, self-check: `lab lesson`; a [glossary](docs/GLOSSARY.md) of the terms (`lab docs glossary`) |
 | **Languages** | English (default) and German: `lab lang de` |
 | **CIS** | Level 1 Server profile (+ selected Level 2); own control catalogue in [`cis-catalogue/controls.yml`](cis-catalogue/controls.yml); PDFs: see [`cis-catalogue/README.md`](cis-catalogue/README.md) |
 
@@ -131,7 +131,7 @@ targets/              one Dockerfile per distribution + common bootstrap (plants
 ansible/              ansible.cfg, inventory (grouped by OS family), shared roles
 exercises/            stage*/<id>-<slug>/ README, HINTS, EXPLANATION (EN+DE), solution/, check
 cis-catalogue/        control catalogue + place for your CIS PDFs
-docs/                 learning path, lessons/ (L00-L16, L18-L20), glossary, container limits, troubleshooting
+docs/                 learning path, lessons/ (L00-L20), glossary, container limits, troubleshooting
 tools/                maintainer checks: release hygiene, static quality gate, runtime test of the
                       reference solutions (all three run in CI)
 work/                 YOUR solutions (mounted to /lab/work)
