@@ -14,6 +14,8 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **AIDE** - Advanced Intrusion Detection Environment: stores checksums and attributes of files in a database (the baseline) and reports later what differs from it. ([L09](lessons/L09-auditing-and-integrity.md#aide-baseline-check-update))
 - **allow and deny lists** - `cron.allow` / `cron.deny` and `at.allow` / `at.deny` decide who may use `crontab` and `at`. An existing allow file wins; they do not touch jobs that already exist. ([L06](lessons/L06-job-schedulers.md#who-may-schedule-allow-and-deny-lists))
 - **`always` (tag)** - Special tag: the task runs even when `--tags` selects other tags. Only `--skip-tags always` stops it. ([L07](lessons/L07-roles-tags-project-structure.md#tags-choosing-what-runs))
+- **ansible-builder** - Tool that turns an execution environment definition (`execution-environment.yml`, schema version 3) into a build context (`ansible-builder create`) and builds the image with Podman or Docker (`build`). ([L20](lessons/L20-execution-environments.md#the-definition-file))
+- **ansible-navigator** - Command-line tool that runs playbooks in an execution environment with Podman or Docker: `ansible-navigator run site.yml --eei <image>`. ([L20](lessons/L20-execution-environments.md#where-ees-run))
 - **`any_errors_fatal`** - Play keyword: a failure on one host ends the play for all hosts. ([L14](lessons/L14-production-rollout.md#failure-semantics-who-stops-when-something-fails))
 - **`assert`** - `ansible.builtin.assert` fails when a condition is false - the tool to check input before the first change. ([L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#exceptions-are-records-and-input-is-validated-before-anything-runs))
 - **`async` / `poll` / `async_status`** - Run a task in the background on the target: `async` is the maximum run time in seconds, `poll: 0` returns at once, `async_status` asks for the result later. ([L09](lessons/L09-auditing-and-integrity.md#long-running-tasks-async-poll-and-async_status))
@@ -28,8 +30,10 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 
 - **batch** - One group of hosts in a rollout with `serial`. The next batch starts when the previous one has finished. ([L14](lessons/L14-production-rollout.md#batches-batch-lists-and-the-check-after-each-batch))
 - **`become`** - Ansible's privilege escalation: the task runs as another user on the target, as root by default (in the lab via sudo). ([L00](lessons/L00-lab-and-ansible-basics.md#the-lab-one-control-node-eight-targets))
+- **bindep** - Format for system package requirements: one package per line with platform and profile selectors, e.g. `openssh-clients [platform:rpm]`. ansible-builder installs only the lines without a profile. ([L20](lessons/L20-execution-environments.md#from-the-definition-to-the-image-create-the-context-four-stages))
 - **`blacklist` (modprobe)** - Tells `modprobe` to ignore a module's own aliases. It does not stop an explicit load by name; `install <module> /bin/false` does. ([L05](lessons/L05-kernel-modules-and-sysctl.md#kernel-modules-who-loads-them-and-what-modprobed-can-stop))
 - **`block` / `rescue` / `always`** - Groups tasks. `rescue` runs when a task in the block fails, `always` runs in every case - a way back after a failed change. ([L02](lessons/L02-safe-changes.md#a-way-back-order-the-risk))
+- **build context (ansible-builder)** - The directory `ansible-builder create` writes: a `Dockerfile` (Docker) or `Containerfile` (Podman) and `_build/` with the requirements and scripts. A container runtime builds the image from it. ([L20](lessons/L20-execution-environments.md#from-the-definition-to-the-image-create-the-context-four-stages))
 
 ## C
 
@@ -64,6 +68,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 
 - **enforce mode** - The run of the role that changes the targets to the described state. It shares its code path with the audit mode. ([L10](lessons/L10-compliance-reporting.md#one-code-path-for-audit-and-enforce))
 - **exception** - A documented deviation from a control: a record with control id, reason and expiry date, validated before anything runs. ([L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#exceptions-are-records-and-input-is-validated-before-anything-runs))
+- **execution environment (EE)** - Container image with a control node made for running automation: Python, ansible-core, ansible-runner, collections, Python and system packages. AWX, Automation Platform and ansible-navigator run jobs in one. ([L20](lessons/L20-execution-environments.md#what-an-execution-environment-contains))
 
 ## F
 

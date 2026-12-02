@@ -51,8 +51,10 @@ jobs:
         # chain 36 min, fresh 5.01 27, fresh 4.03 20, stages 4-12. minutes = the worst case of
         # one hung run (its timeout in tools/run-solutions.sh) + the other runs + build and start,
         # so the runner's own timeout fires first and the summary and logs are still written.
-        # Stage 6 (6.01 + 6.02, default timeout 900 s each; CI 2026-11-28: 6.01 alone 4 min): one
-        # hung run 15 min + the other run (~3 min) + 0.02 + build = 30 min.
+        # Stage 6 (6.01, 6.02, 6.03, default timeout 900 s each; CI 2026-11-28: 6.01 alone 4 min;
+        # WSL2 2026-12-02: 6.01 238 s, 6.02 124 s, 6.03 73 s with a cached image - the runner
+        # builds the image of 6.03 without cache, 160 s on WSL2): one hung run 15 min + the other
+        # runs (~9 min) + 0.02 + build = 35 min.
         include:
           - name: chain
             key: chain
@@ -89,7 +91,7 @@ jobs:
           - name: solo stage6
             key: stage6
             specs: stage6
-            minutes: 30
+            minutes: 35
     steps:
       - uses: actions/checkout@v7
       - name: Runner facts

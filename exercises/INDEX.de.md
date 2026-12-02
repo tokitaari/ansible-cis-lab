@@ -72,3 +72,4 @@ Die Spalte *Lektion* nennt die Lektion(en), die die Aufgabe vorbereiten: vorher 
 |---|---|---|---|---|---|---|
 | 6.01 | [Eine Rolle testen: Molecule-Szenario mit testinfra](stage6-beyond-the-benchmark/6.01-testing-the-role/README.de.md) | ★★★★☆ | ~90 min | - | `targets` | [L18](../docs/lessons/L18-testing-roles.de.md) |
 | 6.02 | [Eigene Plugins: ein Filter und ein Callback für den Compliance-Report](stage6-beyond-the-benchmark/6.02-own-plugins/README.de.md) | ★★★★☆ | ~90 min | - | `targets` | [L19](../docs/lessons/L19-own-plugins.de.md) |
+| 6.03 | [Execution Environment: der Control-Node als Image](stage6-beyond-the-benchmark/6.03-execution-environment/README.de.md) | ★★★★☆ | ~90 min | - | `targets` | [L20](../docs/lessons/L20-execution-environments.de.md) |

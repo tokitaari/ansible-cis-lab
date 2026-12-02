@@ -13,6 +13,10 @@
 #      command there, then 'lab check' (state checks + its idempotency test with --check)
 #   4. 'idempotency: true': a real second solve run must change nothing on any target
 #      (--check skips command/shell tasks, so the lab's own test cannot see them)
+# An exercise with 'host_solve' in its meta (6.03: build and run an image with Docker) has a
+# host step after the solve in the control node and after its rerun: the command runs here,
+# in the repository, with LAB_EE_CONTEXT, LAB_EE_WORKDIR and LAB_EE_IMAGE pointing to its work
+# directory, which is then .lab/run-work (the host must see it) instead of /tmp/lab-run-work.
 # The chain is the learner's path through the cumulative exercises: ONE reset, then every step
 # (2.-4.) in one work directory on the state the steps before left; prerequisites a step before
 # already solved are not solved again. The first failing step stops the chain.
@@ -34,10 +38,11 @@
 #   --logs <dir>    log directory (default ${RUNNER_TEMP:-/tmp}/lab-runs/<timestamp>)
 #   --list          print the planned runs and exit (no Docker needed)
 #
-# Result per run: PASSED, SKIPPED (<reason>) or FAIL (reset|ssh|prereq|stage|solve|check|rerun|
-# timeout), with the targets that failed or changed; exit code 1 if a run failed. With
+# Result per run: PASSED, SKIPPED (<reason>) or FAIL (reset|ssh|prereq|stage|solve|host|check|
+# rerun|timeout), with the targets that failed or changed; exit code 1 if a run failed. With
 # GITHUB_STEP_SUMMARY set, a Markdown table is appended to it. ./work stays untouched (the work
-# directory is /tmp/lab-run-work in the control node) and so does 'lab progress' (LAB_STATE_DIR).
+# directory is /tmp/lab-run-work in the control node) and so does 'lab progress' (LAB_STATE_DIR);
+# the image of a host step is ansible-cis-lab/ee:run-solutions, not the learner's ee:latest.
 set -uo pipefail
 
 # --- run policy --------------------------------------------------------------------------------
@@ -64,7 +69,8 @@ declare -A CHECK_ARGS=([4.04]="--vault-password-file {wd}/4.04/.vault-pass")
 
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 SELF_IN_CONTROL=/lab/tools/run-solutions.sh   # the repository is mounted at /lab
-WD=/tmp/lab-run-work                          # in the control node
+WD="${LAB_RUN_WD:-/tmp/lab-run-work}"         # in the control node (host steps: HOST_WD)
+HOST_WD=.lab/run-work                         # work directory of runs with a host step, in the repo
 STATE=/tmp/lab-run-state                      # LAB_STATE_DIR for 'lab' in the control node
 DONE=/tmp/lab-run-done                        # one file per exercise solved in this run/chain
 TARGETS=(debian ubuntu rocky alma fedora opensuse arch alpine)
@@ -115,17 +121,24 @@ phase() { echo; echo "=== $* (+${SECONDS} s)"; }
 
 in_chain() { local s; for s in "${CHAIN[@]}"; do [[ "${s%@2}" == "$1" ]] && return 0; done; return 1; }
 
-# in_control <id> <level 1|2> <rerun 0|1> <mode solo|first|next>
+# in_control <id> <level 1|2> <rerun 0|1> <mode solo|first|next> [step all|solve|check]
 #   -> 0 or 10 prereq 11 stage 12 solve 13 check 14 rerun
 # solo and first (the first chain step) start from an empty work directory; next keeps it.
+# step solve: prerequisites, stage, solve; step check: check and the rerun (a host step runs
+# between the two and after the rerun, see part 2); all: everything.
 in_control() {
-  local id="$1" lvl="$2" rerun="$3" mode="$4" d solve idem extra cargs r rd rs rc f
+  local id="$1" lvl="$2" rerun="$3" mode="$4" step="${5:-all}" d solve idem extra cargs r rd rs rc f
   export LAB_WORK_DIR="$WD" ANSIBLE_ROLES_PATH="$WD/roles:$ROOT/ansible/roles"
   export LAB_STATE_DIR="$STATE" ANSIBLE_NOCOLOR=1 ANSIBLE_FORCE_COLOR=0
+  d="$(exdir "$id")" || { echo "unknown exercise $id"; return 11; }
+  solve="$(meta_get "$d" solve)"; idem="$(meta_get "$d" idempotency)"
+  extra=""; [[ "$lvl" == 2 ]] && extra="-e cis_level=2"
+  cargs="$extra ${CHECK_ARGS[$id]:-}"; cargs="${cargs//\{wd\}/$WD}"
+  [[ "$step" == check ]] && { check_and_rerun; return $?; }
+
   rm -rf /tmp/lab-check-*.log /tmp/lab-402-* /tmp/lab-502-* /tmp/lab-601-* /tmp/lab-run-*.log
   [[ "$mode" == next ]] || rm -rf "${WD:?}" "${LAB_STATE_DIR:?}" "${DONE:?}"
   mkdir -p "$WD" "$LAB_STATE_DIR" "$DONE"
-  d="$(exdir "$id")" || { echo "unknown exercise $id"; return 11; }
 
   for r in $(requires_of "$id"); do
     if [[ -e "$DONE/$r" ]]; then
@@ -150,10 +163,6 @@ in_control() {
     touch "$DONE/$r"
   done
 
-  solve="$(meta_get "$d" solve)"; idem="$(meta_get "$d" idempotency)"
-  extra=""; [[ "$lvl" == 2 ]] && extra="-e cis_level=2"
-  cargs="$extra ${CHECK_ARGS[$id]:-}"; cargs="${cargs//\{wd\}/$WD}"
-
   phase "stage $id"
   "$ROOT/tools/stage-solution.sh" "$id" "$WD" || return 11
 
@@ -161,7 +170,13 @@ in_control() {
   (cd "$WD/$id" && bash -c "$solve $extra" </dev/null) 2>&1 | tee /tmp/lab-run-solve.log
   rc=${PIPESTATUS[0]}
   [[ $rc -eq 0 ]] || { mark_hosts failed /tmp/lab-run-solve.log; return 12; }
+  [[ "$step" == solve ]] && return 0
+  check_and_rerun
+}
 
+# check_and_rerun: the second half of in_control (uses its locals: id d solve idem extra cargs)
+check_and_rerun() {
+  local rc f
   phase "check: lab check $id $cargs"
   # shellcheck disable=SC2086  # cargs holds several words on purpose
   lab check "$id" $cargs </dev/null 2>&1 | tee /tmp/lab-run-check.log
@@ -187,8 +202,8 @@ in_control() {
 }
 
 if [[ "${1:-}" == --in-control ]]; then
-  [[ $# -eq 5 ]] || die "usage: $0 --in-control <id> <level> <rerun> <solo|first|next>"
-  in_control "$2" "$3" "$4" "$5"
+  [[ $# -eq 5 || $# -eq 6 ]] || die "usage: $0 --in-control <id> <level> <rerun> <solo|first|next> [all|solve|check]"
+  in_control "$2" "$3" "$4" "$5" "${6:-all}"
   exit $?
 fi
 
@@ -262,7 +277,7 @@ if [[ $LIST -eq 1 ]]; then
 fi
 
 cd "$ROOT" || exit 2
-ctl() { docker compose exec -T -u learner -e "LAB_STATE_DIR=$STATE" control "$@"; }
+ctl() { docker compose exec -T -u learner -e "LAB_STATE_DIR=$STATE" -e "LAB_RUN_WD=${RUN_WD:-}" control "$@"; }
 running="$(docker compose ps --status running -q 2>/dev/null | wc -l)"
 [[ "$running" -eq $((${#TARGETS[@]} + 1)) ]] \
   || die "the lab is not up ($running of $((${#TARGETS[@]} + 1)) containers running) - ./lab.sh up first"
@@ -294,6 +309,46 @@ wait_ssh() {
   ctl ansible targets -m ansible.builtin.raw -a true </dev/null   # once more, into the log
   return 1
 }
+host_solve_of() { sed -n 's/^host_solve: //p' "$(exdir "$1")/meta.yml"; }
+
+# host_step <id> <seconds> <log> -> 0, 15 (failed) or 124/137 (timeout); runs meta host_solve
+# here in the repository, for the work directory $HOST_WD/<id>; appends its output to <log>
+host_step() {
+  local hs t0=$SECONDS rc
+  hs="$(host_solve_of "$1")"
+  echo; echo "=== host: $hs (in $HOST_WD/$1)" >>"$3"
+  LAB_EE_CONTEXT="./$HOST_WD/$1/context" LAB_EE_WORKDIR="/lab/$HOST_WD/$1" \
+    LAB_EE_IMAGE=ansible-cis-lab/ee:run-solutions timeout -k 30 "$2" bash -c "$hs" </dev/null >"$LOGS/host-step.log" 2>&1
+  rc=$?
+  cat "$LOGS/host-step.log" >>"$3"
+  echo "=== host step: rc $rc after $((SECONDS - t0)) s" >>"$3"
+  case $rc in 0 | 124 | 137) return $rc ;; *) return 15 ;; esac
+}
+
+# run_with_host_step <id> <level> <mode> <timeout> <log>: in_control step solve, the host step,
+# step check (with the rerun of the solve in the control node), then the host step again for
+# the rerun; one time limit for all of it. Codes as in_control, 15 = host step failed.
+run_with_host_step() {
+  local id="$1" lvl="$2" mode="$3" end=$((SECONDS + $4)) f="$5" rc h
+  left() { local s=$((end - SECONDS)); echo $((s > 1 ? s : 1)); }
+  RUN_WD="/lab/$HOST_WD"
+  ctl timeout -k 30 "$(left)" bash "$SELF_IN_CONTROL" --in-control "$id" "$lvl" "$RERUN" "$mode" solve </dev/null >>"$f" 2>&1
+  rc=$?; [[ $rc -eq 0 ]] || { RUN_WD=""; return $rc; }
+  host_step "$id" "$(left)" "$f"; rc=$?
+  [[ $rc -eq 0 ]] || { h="$(hosts_in failed "$LOGS/host-step.log")"; [[ -n "$h" ]] && echo "@@ hosts $h" >>"$f"; RUN_WD=""; return $rc; }
+  ctl timeout -k 30 "$(left)" bash "$SELF_IN_CONTROL" --in-control "$id" "$lvl" "$RERUN" "$mode" check </dev/null >>"$f" 2>&1
+  rc=$?; RUN_WD=""; [[ $rc -eq 0 ]] || return $rc
+  if [[ $RERUN -eq 1 && "$(sed -n 's/^idempotency: //p' "$(exdir "$id")/meta.yml")" == true ]]; then
+    echo "=== host step of the rerun (must change nothing on the targets)" >>"$f"
+    host_step "$id" "$(left)" "$f"; rc=$?
+    h="$(hosts_in changed "$LOGS/host-step.log")"
+    [[ -n "$h" ]] && echo "@@ hosts $h" >>"$f"
+    [[ $rc -eq 0 ]] || return $rc
+    [[ -z "$h" ]] || return 14
+  fi
+  return 0
+}
+
 diagnose() {
   echo "--- docker compose ps -a"; docker compose ps -a
   echo "--- docker compose logs (targets, last 60 lines each)"; docker compose logs --no-color --tail 60 "${TARGETS[@]}"
@@ -331,7 +386,11 @@ for i in "${!P_SPEC[@]}"; do
   else
     if [[ "$mode" == next ]]; then echo "=== chain: no reset, the targets keep the state of the steps before" >>"$f"
     else echo "=== targets ready after $((SECONDS - t0)) s" >>"$f"; fi
-    ctl timeout -k 30 "$t" bash "$SELF_IN_CONTROL" --in-control "$id" "$lvl" "$RERUN" "$mode" </dev/null >>"$f" 2>&1
+    if [[ -n "$(host_solve_of "$id")" ]]; then
+      run_with_host_step "$id" "$lvl" "$mode" "$t" "$f"
+    else
+      ctl timeout -k 30 "$t" bash "$SELF_IN_CONTROL" --in-control "$id" "$lvl" "$RERUN" "$mode" </dev/null >>"$f" 2>&1
+    fi
     rc=$?
     case $rc in
       0) res="PASSED" ;;
@@ -340,6 +399,7 @@ for i in "${!P_SPEC[@]}"; do
       12) res="FAIL (solve)" ;;
       13) res="FAIL (check)" ;;
       14) res="FAIL (rerun)" ;;
+      15) res="FAIL (host)" ;;
       124 | 137) res="FAIL (timeout $t s)"; echo "=== stopped after the timeout of $t s" >>"$f" ;;
       *) res="FAIL (rc=$rc)" ;;
     esac

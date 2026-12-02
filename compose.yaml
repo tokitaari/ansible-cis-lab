@@ -109,6 +109,27 @@ services:
     image: ansible-cis-lab/alpine:latest
     hostname: alpine
 
+  # Execution environment of exercise 6.03: an Ansible control node as an image, built from the
+  # context that 'ansible-builder create' writes. Profile 'ee': not started by 'up', not built
+  # by 'up --build'. Host only: ./lab.sh ee build | ./lab.sh ee run <command>.
+  ee:
+    profiles: [ee]
+    build:
+      context: ${LAB_EE_CONTEXT:-./work/6.03/context}
+    image: ${LAB_EE_IMAGE:-ansible-cis-lab/ee:latest}
+    # the image's entrypoint adds the user to /etc/passwd - writable for group 0 only (ssh needs
+    # the entry: "No user exists for uid ..."); files in ./work keep the group LAB_GID
+    user: "${LAB_UID:-1000}:${LAB_GID:-1000}"
+    group_add: ["0"]
+    environment:
+      ANSIBLE_CONFIG: /lab/ansible/ansible.cfg
+      TZ: ${LAB_TZ:-UTC}
+    volumes:
+      - ./:/lab
+      - lab-keys:/lab-keys:ro
+    networks:
+      - lab
+
 networks:
   lab:
     ipam:

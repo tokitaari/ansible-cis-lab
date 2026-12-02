@@ -11,5 +11,6 @@ exclude_paths:
   - exercises/**/starter/
 kinds:
   - vars: "**/vault.yml"
+  - execution-environment: "**/execution-environment.yml"
   - playbook: "**/solution/*.yml"
   - tasks: "**/solution/tasks/*.yml"

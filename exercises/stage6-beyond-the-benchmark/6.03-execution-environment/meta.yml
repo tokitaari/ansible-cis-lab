@@ -1,0 +1,26 @@
+---
+id: '6.03'
+slug: execution-environment
+stage: 6
+stage_name: Stage 6 - Beyond the benchmark
+stage_name_de: Stufe 6 - Über den Benchmark hinaus
+title:
+  en: 'Execution Environment: the control node as an image'
+  de: 'Execution Environment: der Control-Node als Image'
+difficulty: 4
+minutes: 90
+cis:
+  section: '-'
+  level: '-'
+hosts: targets
+requires:
+- '0.02'
+concepts:
+- execution environment
+- ansible-builder
+- build context
+- base image
+- reproducible control node
+idempotency: true
+solve: ansible-builder create --context "${LAB_WORK_DIR:-/lab/work}/6.03/context" && echo "next, on the host - ./lab.sh ee build && ./lab.sh ee run ansible-playbook work/6.03/site.yml"
+host_solve: ./lab.sh ee build && ./lab.sh ee run ansible-playbook site.yml

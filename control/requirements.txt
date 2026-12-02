@@ -12,3 +12,9 @@ rich==15.0.0
 # exercise 6.01: role tests with Molecule (default driver) and testinfra
 molecule==26.11.1
 pytest-testinfra==10.2.2
+# exercise 6.03: Execution Environments (ansible-builder create; the build runs on the host)
+ansible-builder==3.2.0
+# cryptography 51 makes every ansible-core 2.22.1 command print a CryptographyDeprecationWarning
+# (DSA, imported by ansible/_internal/_ssh/_ssh_agent.py) - measured 2026-12-02; 6.03 pins the
+# same version in the execution environment
+cryptography==50.0.2

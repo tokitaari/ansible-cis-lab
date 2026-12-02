@@ -64,6 +64,41 @@ switch ($Command) {
     $rel = $full.Substring($root.Length + 1) -replace '\\', '/'
     docker compose exec -u learner -w /lab control lab-view "/lab/$rel"
   }
+  # exercise 6.03: the execution environment is built and run by Docker on the host
+  'ee' {
+    $sub = if ($Rest) { $Rest[0] } else { '' }
+    switch ($sub) {
+      'build' {
+        $ctx = if ($env:LAB_EE_CONTEXT) { $env:LAB_EE_CONTEXT } else { './work/6.03/context' }
+        if (-not (Test-Path -LiteralPath (Join-Path $ctx 'Dockerfile'))) {
+          Write-Host "no $ctx/Dockerfile - run 'ansible-builder create' in the control node first (lab show 6.03)"; exit 1
+        }
+        # a Galaxy download sometimes ends with 'Connection reset by peer': the layer cache keeps
+        # the finished steps, so a second attempt is cheap
+        for ($a = 1; $a -le 3; $a++) {
+          docker compose --profile ee build ee
+          if ($LASTEXITCODE -eq 0) { break }
+          if ($a -eq 3) { exit 1 }
+          Write-Host "build attempt $a failed - trying again ($($a + 1) of 3)"
+        }
+      }
+      'run' {
+        $cmd = @($Rest | Select-Object -Skip 1)
+        if ($cmd.Count -eq 0) { Write-Host 'usage: .\lab.ps1 ee run <command...>   e.g. ansible-playbook site.yml'; exit 1 }
+        $wd = $env:LAB_EE_WORKDIR
+        if (-not $wd) {
+          $root = (Resolve-Path -LiteralPath $PSScriptRoot).ProviderPath.TrimEnd('\', '/')
+          $here = $CallerPwd.TrimEnd('\', '/')
+          if ($here -ieq $root) { $wd = '/lab' }
+          elseif ($here.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+            $wd = '/lab/' + ($here.Substring($root.Length + 1) -replace '\\', '/')
+          } else { Write-Host "run it from a directory inside the lab ($root), e.g. work\6.03"; exit 1 }
+        }
+        docker compose run --rm -w $wd ee @cmd
+      }
+      default { Write-Host 'usage: .\lab.ps1 ee build | .\lab.ps1 ee run <command...>'; exit 1 }
+    }
+  }
   'ps'    { docker compose ps }
   'logs'  { docker compose logs @Rest }
   default { docker compose exec -u learner control lab $Command @Rest }

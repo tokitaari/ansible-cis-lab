@@ -136,6 +136,13 @@ def exercises():
 
 META_KEYS = ["id", "slug", "stage", "stage_name", "stage_name_de", "title", "difficulty",
              "minutes", "cis", "hosts", "requires", "concepts", "idempotency", "solve"]
+# optional, after solve: a command tools/run-solutions.sh runs on the host (6.03: Docker)
+META_OPTIONAL = ["host_solve"]
+
+
+def meta_keys_ok(m):
+    keys = list(m)
+    return keys[:len(META_KEYS)] == META_KEYS and keys[len(META_KEYS):] in ([], META_OPTIONAL)
 EX_FILES = ["README.md", "README.de.md", "HINTS.md", "HINTS.de.md",
             "EXPLANATION.md", "EXPLANATION.de.md"]
 HINT_HEADINGS = {"HINTS.md": "Hint", "HINTS.de.md": "Hinweis"}
@@ -175,13 +182,13 @@ def check_meta():
     for d, m in exs:
         r = rel(d)
         keys = list(m)
-        if keys != META_KEYS:
+        if not meta_keys_ok(m):
             missing = [k for k in META_KEYS if k not in m]
-            extra = [k for k in keys if k not in META_KEYS]
+            extra = [k for k in keys if k not in META_KEYS + META_OPTIONAL]
             if missing or extra:
                 fail("meta", f"{r}/meta.yml: missing keys {missing}, unknown keys {extra}")
                 continue
-            fail("meta", f"{r}/meta.yml: key order differs from {META_KEYS}")
+            fail("meta", f"{r}/meta.yml: key order differs from {META_KEYS} (+ optional {META_OPTIONAL})")
         mid = m["id"]
         match = EX_DIR_RE.match(os.path.relpath(d, EX_ROOT))
         if not isinstance(mid, str) or not match:
@@ -228,6 +235,8 @@ def check_meta():
         if not is_str(m["solve"]):
             fail("meta", f"{r}: solve must be a non-empty string")
             continue
+        if "host_solve" in m and not is_str(m["host_solve"]):
+            fail("meta", f"{r}: host_solve must be a non-empty string")
         check_layout(d, m)
     check_requires(requires, seen)
     check_readme_headers(exs)
@@ -294,7 +303,7 @@ def check_layout(d, m):
 
 def check_readme_headers(exs):
     for d, m in exs:
-        if list(m) != META_KEYS:
+        if not meta_keys_ok(m):
             continue
         for f, lang, title, stage, minutes in (
                 ("README.md", "en", m["title"].get("en"), m["stage_name"], f"~{m['minutes']} min"),
@@ -329,7 +338,7 @@ def check_index(exs):
                     fail("meta", f"exercises/{f}: {row[0]} listed twice")
                 rows[row[0]] = row
         for d, m in exs:
-            if list(m) != META_KEYS:  # already reported; do not report its row as orphaned
+            if not meta_keys_ok(m):  # already reported; do not report its row as orphaned
                 rows.pop(m.get("id"), None)
                 continue
             row = rows.pop(m["id"], None)
@@ -626,7 +635,7 @@ def check_controls(exs):
     if not (isinstance(data, dict) and list(data) == ["controls"] and isinstance(data["controls"], list)):
         fail("controls", "cis-catalogue/controls.yml: top level must be exactly 'controls: [...]'")
         return
-    meta = {m["id"]: m for _, m in exs if list(m) == META_KEYS}
+    meta = {m["id"]: m for _, m in exs if meta_keys_ok(m)}
     known = {m.get("id") for _, m in exs}  # includes exercises whose meta.yml is invalid
     controls = {}
     for c in data["controls"]:

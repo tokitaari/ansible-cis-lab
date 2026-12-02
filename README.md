@@ -16,8 +16,8 @@ audit mode, exceptions and staged rollout.
 | | |
 |---|---|
 | **Targets** | Debian 13, Ubuntu 26.04, Rocky 10, AlmaLinux 10, Fedora 44, openSUSE Leap 16, Arch (rolling), Alpine 3.24 |
-| **Exercises** | 35 in 7 stages, ~33 h, each with goal, background, requirements, 3 graded hints, bonus, reference solution, explanation, automatic check |
-| **Lessons** | 19 self-study lessons (L00-L16, L18, L19, ~9 h reading) - concepts before the exercises, platform differences, pitfalls, self-check: `lab lesson`; a [glossary](docs/GLOSSARY.md) of the terms (`lab docs glossary`) |
+| **Exercises** | 36 in 7 stages, ~35 h, each with goal, background, requirements, 3 graded hints, bonus, reference solution, explanation, automatic check |
+| **Lessons** | 20 self-study lessons (L00-L16, L18-L20, ~9 h reading) - concepts before the exercises, platform differences, pitfalls, self-check: `lab lesson`; a [glossary](docs/GLOSSARY.md) of the terms (`lab docs glossary`) |
 | **Languages** | English (default) and German: `lab lang de` |
 | **CIS** | Level 1 Server profile (+ selected Level 2); own control catalogue in [`cis-catalogue/controls.yml`](cis-catalogue/controls.yml); PDFs: see [`cis-catalogue/README.md`](cis-catalogue/README.md) |
 
@@ -116,7 +116,7 @@ fresh runs of 4.03 and 5.01, each in a job of its own (workflow `runtime`).
 | 3 Intermediate | roles, PAM, password policy, auditd, account audit | 3.01-3.05 |
 | 4 Advanced | audit reports, profiles/exceptions, data-driven multi-platform, vault, custom facts, faillock, firewall with rollback, async, system logging, package signatures | 4.01-4.10 |
 | 5 Capstone | role with audit/enforce mode, rollout strategy, review of a community role | 5.01-5.03 |
-| 6 Beyond the benchmark | testing a role: Molecule, testinfra; own filter and callback plugins | 6.01-6.02 |
+| 6 Beyond the benchmark | testing a role: Molecule, testinfra; own filter and callback plugins; execution environments with ansible-builder | 6.01-6.03 |
 
 Details: [`docs/LEARNING_PATH.md`](docs/LEARNING_PATH.md) · index: [`exercises/INDEX.md`](exercises/INDEX.md)
 
@@ -131,7 +131,7 @@ targets/              one Dockerfile per distribution + common bootstrap (plants
 ansible/              ansible.cfg, inventory (grouped by OS family), shared roles
 exercises/            stage*/<id>-<slug>/ README, HINTS, EXPLANATION (EN+DE), solution/, check
 cis-catalogue/        control catalogue + place for your CIS PDFs
-docs/                 learning path, lessons/ (L00-L16, L18), glossary, container limits, troubleshooting
+docs/                 learning path, lessons/ (L00-L16, L18-L20), glossary, container limits, troubleshooting
 tools/                maintainer checks: release hygiene, static quality gate, runtime test of the
                       reference solutions (all three run in CI)
 work/                 YOUR solutions (mounted to /lab/work)

@@ -31,6 +31,8 @@ usage() {
 ./lab.sh shell              interactive shell in the control node
 ./lab.sh ps | logs [svc]    container status / logs
 ./lab.sh view <file.md>     render any markdown file of the lab (path relative to where you are)
+./lab.sh ee build           build the execution environment of exercise 6.03 (work/6.03/context)
+./lab.sh ee run <cmd...>    run a command in it, in the lab directory you are in (e.g. work/6.03)
 ./lab.sh docs [name]        list / show the guides
 ./lab.sh <lab-command>      e.g. ./lab.sh list, ./lab.sh check 1.03  (see: ./lab.sh help)
 USAGE
@@ -81,6 +83,41 @@ case "${1:-help}" in
       *) echo "only files inside the lab ($LAB_DIR) can be shown"; exit 1 ;;
     esac
     docker compose exec -u learner -w /lab control lab-view "/lab/$rel"
+    ;;
+  ee)
+    # exercise 6.03 - the image is built and run by Docker on the host, not in the control node
+    shift
+    case "${1:-}" in
+      build)
+        ctx="${LAB_EE_CONTEXT:-./work/6.03/context}"
+        if [[ ! -f "$ctx/Dockerfile" ]]; then
+          echo "no $ctx/Dockerfile - run 'ansible-builder create' in the control node first (lab show 6.03)"
+          exit 1
+        fi
+        # a Galaxy download sometimes ends with 'Connection reset by peer' (measured): the
+        # layer cache keeps the finished steps, so a second attempt is cheap
+        for attempt in 1 2 3; do
+          docker compose --profile ee build ee && break
+          [[ $attempt -lt 3 ]] || exit 1
+          echo "build attempt $attempt failed - trying again ($((attempt + 1)) of 3)"
+        done
+        ;;
+      run)
+        shift
+        [[ $# -gt 0 ]] || { echo "usage: ./lab.sh ee run <command...>   e.g. ansible-playbook site.yml"; exit 1; }
+        wd="${LAB_EE_WORKDIR:-}"
+        if [[ -z "$wd" ]]; then
+          d="$(cd "$CALLER_PWD" && pwd -P)" root="$(pwd -P)"
+          case "$d" in
+            "$root") wd=/lab ;;
+            "$root"/*) wd="/lab/${d#"$root"/}" ;;
+            *) echo "run it from a directory inside the lab ($LAB_DIR), e.g. work/6.03"; exit 1 ;;
+          esac
+        fi
+        docker compose run --rm -w "$wd" ee "$@"
+        ;;
+      *) echo "usage: ./lab.sh ee build | ./lab.sh ee run <command...>"; exit 1 ;;
+    esac
     ;;
   help|-h|--help) usage; echo; docker compose exec -T -u learner control lab help 2>/dev/null || true ;;
   *)       docker compose exec -u learner control lab "$@" ;;

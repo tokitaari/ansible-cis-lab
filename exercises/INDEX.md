@@ -72,3 +72,4 @@ The *Lesson* column names the lesson(s) that prepare the exercise: read them fir
 |---|---|---|---|---|---|---|
 | 6.01 | [Testing a role: Molecule scenario with testinfra](stage6-beyond-the-benchmark/6.01-testing-the-role/README.md) | ★★★★☆ | ~90 min | - | `targets` | [L18](../docs/lessons/L18-testing-roles.md) |
 | 6.02 | [Own plugins: a filter and a callback for the compliance report](stage6-beyond-the-benchmark/6.02-own-plugins/README.md) | ★★★★☆ | ~90 min | - | `targets` | [L19](../docs/lessons/L19-own-plugins.md) |
+| 6.03 | [Execution Environment: the control node as an image](stage6-beyond-the-benchmark/6.03-execution-environment/README.md) | ★★★★☆ | ~90 min | - | `targets` | [L20](../docs/lessons/L20-execution-environments.md) |
