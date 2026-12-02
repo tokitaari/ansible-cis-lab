@@ -16,6 +16,25 @@ if (-not $env:LAB_TZ) {
   $env:LAB_TZ = if ($iana) { $iana } else { 'UTC' }
 }
 if (-not $env:LAB_GID) { $env:LAB_GID = '1000' }
+# Rootless Podman (issue #63): add compose.podman.yaml (userns keep-id), unless COMPOSE_FILE is
+# set already. LAB_PODMAN=1 forces the override, LAB_PODMAN=0 switches it off.
+if (-not $env:COMPOSE_FILE) {
+  $usePodman = switch ($env:LAB_PODMAN) {
+    '1' { $true }
+    '0' { $false }
+    default {
+      & {
+        $ErrorActionPreference = 'Continue'   # stderr of a native command must not stop the script
+        try {
+          $ver = (docker version 2>$null | Out-String)
+          if ($ver -notmatch '(?i)podman') { return $false }
+          (docker info 2>$null | Out-String) -match '(?im)^\s*(rootless: true|rootless|name=rootless)\s*$'
+        } catch { $false }
+      }
+    }
+  }
+  if ($usePodman) { $env:COMPOSE_FILE = 'compose.yaml' + [IO.Path]::PathSeparator + 'compose.podman.yaml' }
+}
 $Targets = 'debian','ubuntu','rocky','alma','fedora','opensuse','arch','alpine'
 
 function Wait-Ready {
@@ -26,10 +45,18 @@ function Wait-Ready {
     Start-Sleep -Seconds 3
   }
   docker compose exec -T -u learner control lab status
+  # ./work and ./.lab must be writable for learner in the control node
+  docker compose exec -T -u learner control sh -c 'test -w /lab/work && test -w /lab/.lab' *> $null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "`nWARNING: ./work or ./.lab is not writable for learner in the control node"
+    Write-Host '         progress or work files will not be saved - see docs/TROUBLESHOOTING.md'
+    Write-Host '         (rootless Podman: INSTALL.md, section Podman)'
+  }
 }
 
 switch ($Command) {
   'up' {
+    if ($env:COMPOSE_FILE -like '*compose.podman.yaml*') { Write-Host 'rootless Podman: using compose.podman.yaml (userns keep-id)' }
     docker compose up -d --build
     Wait-Ready
     Write-Host "`nReady. Next: .\lab.ps1 shell   then   lab placement   or   lab show 0.01"

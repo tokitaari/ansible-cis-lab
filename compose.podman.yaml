@@ -1,0 +1,15 @@
+---
+# Override for rootless Podman - lab.sh / lab.ps1 add it on their own (via COMPOSE_FILE),
+# see INSTALL.md, section Podman. Issue #63.
+# Rootless Podman maps root in the container to your host user and every other UID into your
+# subordinate range (/etc/subuid): learner (LAB_UID) then cannot write ./work and ./.lab, and
+# you cannot edit what it writes. keep-id maps your host UID/GID to the same IDs in the
+# container, as Docker does. Docker rejects keep-id - hence a separate file.
+services:
+  control:
+    userns_mode: keep-id
+    # with keep-id Podman starts the container as your user; the entrypoint must run as root
+    # (root of the user namespace - creates learner, chowns ./work and ./.lab)
+    user: "0:0"
+  ee:
+    userns_mode: keep-id

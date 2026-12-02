@@ -20,6 +20,11 @@ c_red=$'\e[31m'; c_grn=$'\e[32m'; c_yel=$'\e[33m'; c_bld=$'\e[1m'; c_off=$'\e[0m
 
 die()  { echo "${c_red}error:${c_off} $*" >&2; exit 1; }
 info() { echo "${c_bld}==>${c_off} $*"; }
+# the state directory belongs to another user - typical with rootless Podman (issue #63)
+state_unwritable() { # state_unwritable <file>
+  echo "${c_red}error:${c_off} cannot write $1 - you are uid $(id -u), $(dirname "$1") belongs to $(stat -c %u:%g "$(dirname "$1")" 2>/dev/null || echo '?')" >&2
+  echo "  fix the owner on the host - see docs/TROUBLESHOOTING.md (rootless Podman: INSTALL.md, section Podman)" >&2
+}
 
 usage() {
   cat <<'EOF'
@@ -218,7 +223,11 @@ cmd_check() {
   echo
   if [[ $rc -eq 0 ]]; then
     echo "${c_grn}${c_bld}PASSED${c_off} $id"
-    grep -q "^$id " "$STATE_DIR/progress" 2>/dev/null || echo "$id $(date +%F)" >> "$STATE_DIR/progress"
+    if ! grep -q "^$id " "$STATE_DIR/progress" 2>/dev/null \
+       && ! { echo "$id $(date +%F)" >> "$STATE_DIR/progress"; } 2>/dev/null; then
+      state_unwritable "$STATE_DIR/progress"
+      echo "${c_yel}note:${c_off} $id passed, but your progress was not saved"
+    fi
     echo "Read the explanation now:  lab explain $id"
   else
     echo "${c_red}${c_bld}NOT YET${c_off} $id - read the messages above, then try 'lab hint $id 1'"
@@ -258,7 +267,8 @@ cmd_solve() {
 cmd_lang() {
   if [[ -z "${1:-}" ]]; then echo "current language: $(lang)"; return; fi
   [[ "$1" =~ ^(en|de)$ ]] || die "supported: en, de"
-  echo "$1" > "$STATE_DIR/lang"; echo "language set to $1"
+  { echo "$1" > "$STATE_DIR/lang"; } 2>/dev/null || { state_unwritable "$STATE_DIR/lang"; exit 1; }
+  echo "language set to $1"
 }
 
 cmd_status() {

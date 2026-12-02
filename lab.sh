@@ -17,6 +17,20 @@ detect_tz() {
   [[ "$tz" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$ ]] && echo "$tz" || echo UTC
 }
 export LAB_TZ="${LAB_TZ:-$(detect_tz)}"
+# Rootless Podman (issue #63): add compose.podman.yaml (userns keep-id), unless COMPOSE_FILE is
+# set already. LAB_PODMAN=1 forces the override, LAB_PODMAN=0 switches it off.
+podman_rootless() {
+  docker version 2>/dev/null | grep -qi podman || return 1
+  docker info 2>/dev/null | grep -qiE '^[[:space:]]*(rootless: true|rootless|name=rootless)[[:space:]]*$'
+}
+if [[ -z "${COMPOSE_FILE:-}" ]]; then
+  case "${LAB_PODMAN:-auto}" in
+    1) use_podman=1 ;;
+    0) use_podman= ;;
+    *) if podman_rootless; then use_podman=1; else use_podman=; fi ;;
+  esac
+  [[ -z "$use_podman" ]] || export COMPOSE_FILE="compose.yaml:compose.podman.yaml"
+fi
 TARGETS=(debian ubuntu rocky alma fedora opensuse arch alpine)
 
 usage() {
@@ -47,10 +61,26 @@ wait_ready() {
     sleep 3
   done
   docker compose exec -T -u learner control lab status || true
+  check_owner
+}
+
+# ./work and ./.lab must be writable for learner in the control node AND for you on the host
+check_owner() {
+  local bad=()
+  docker compose exec -T -u learner control sh -c 'test -w /lab/work && test -w /lab/.lab' \
+    >/dev/null 2>&1 || bad+=("learner in the control node")
+  [[ -w work && -w .lab ]] || bad+=("you on the host ($(id -un))")
+  [[ ${#bad[@]} -eq 0 ]] && return 0
+  echo
+  echo "WARNING: ./work or ./.lab is not writable for: ${bad[*]}"
+  echo "         owners on the host: $(stat -c '%n %u:%g' work .lab 2>/dev/null | paste -sd' ')"
+  echo "         progress or work files will not be saved - see docs/TROUBLESHOOTING.md"
+  echo "         (rootless Podman: INSTALL.md, section Podman)"
 }
 
 case "${1:-help}" in
   up)
+    [[ "${COMPOSE_FILE:-}" != *compose.podman.yaml* ]] || echo "rootless Podman: using compose.podman.yaml (userns keep-id)"
     docker compose up -d --build
     wait_ready
     echo; echo "Ready. Next: ./lab.sh shell   then   lab placement   or   lab show 0.01"
