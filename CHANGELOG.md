@@ -168,12 +168,12 @@ _Nothing yet._
   (they resolve with `ansible==14.6.0` and `ansible-lint==26.11.0` without changing a pin and
   add `pytest`, `pluggy`, `iniconfig` and `enrich`). Rebuild: *control*
 - Stage 6 in the lab tooling: `tools/run-solutions.sh solo` runs stage0 ... stage6, the workflow
-  `runtime` has a job `solo stage6` (30 min), `tools/static-check.sh` lints the 6.01 solution
-  with its role. INDEX (stage 6), LEARNING_PATH (stage 6 ~1.5 h, lesson table, order notes),
-  README (34 exercises in 7 stages, ~32 h - the line still said 31 in 6 stages, ~28 h; 18
+  `runtime` has a job `solo stage6` (30 min, 35 min since 6.03), `tools/static-check.sh` lints the
+  6.01 solution with its role. INDEX (stage 6), LEARNING_PATH (stage 6 ~1.5 h, lesson table, order
+  notes), README (34 exercises in 7 stages, ~32 h - the line still said 31 in 6 stages, ~28 h; 18
   lessons, ~8.5 h; CI runs stage 6) and the glossary (default driver, fixture, idempotence step,
-  Molecule, mutation testing, scenario, test oracle, test sequence, testinfra, verifier)
-  follow. Rebuild: *none*
+  Molecule, mutation testing, scenario, test oracle, test sequence, testinfra, verifier) follow.
+  Rebuild: *none*
 - Exercise 6.02 in the lab tooling: `tools/static-check.sh` lints its solution with the shared
   roles of `ansible/roles/` (`cis_probe`); `lab solution` skips `__pycache__/` and `lab solve`
   runs with `PYTHONDONTWRITEBYTECODE=1`, so a solution with plugins leaves no byte code in the
