@@ -23,9 +23,9 @@ installed yet, if something fails, or if you want to know why the lab asks for w
 | A computer you may play on | the targets run `privileged` and share the Docker host's kernel - read [`docs/CONTAINER_LIMITS.md`](docs/CONTAINER_LIMITS.md) and do not use a production host |
 
 Not supported: **rootless Docker** (privileged targets only get the rights of your user
-namespace, and cgroup limits need extra setup) and **Podman** (`lab.sh` calls `docker compose`,
-and the lab has not been tried with Podman). Both are untested, not forbidden - expect to debug
-them yourself.
+namespace, and cgroup limits need extra setup) and **Podman** (`lab.sh` calls `docker compose`;
+for rootless Podman it adds an override, see [Podman](#podman)). Both are untested by the
+maintainer, not forbidden - expect to debug them yourself.
 
 **Tested by the maintainer:** Debian (native host) with Docker Engine, and Windows with WSL2 (Ubuntu 26.04
 with Docker Engine). Everything else
@@ -324,6 +324,40 @@ Membership in `docker` is **root-equivalent** on the host - which the privileged
 anyway are. Do not start the lab with `sudo ./lab.sh`: `id -u` would be 0 and the
 control node would create a second root user for `learner`. If you must, pass your own IDs:
 `sudo env LAB_UID=$(id -u) LAB_GID=$(id -g) ./lab.sh up`.
+
+### Podman
+
+Not tested by the maintainer; written from the Podman documentation and the report in
+[issue #63](https://github.com/tokitaari/ansible-cis-lab/issues/63).
+
+- **Compose.** `lab.sh` calls `docker compose`. Either install `podman-docker` (then `docker` is
+  Podman, and `docker compose` hands over to `docker-compose` or `podman-compose`), or keep
+  Docker's CLI and point it at Podman's socket:
+  ```bash
+  systemctl --user enable --now podman.socket
+  export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
+  ```
+- **Rootless Podman and your files.** Root in a container is your host user; every other UID lands
+  in your subordinate range (`/etc/subuid`). Without help, `learner` (`LAB_UID`) cannot write
+  `./work` and `./.lab` - `lab check` then reports `/lab/.lab/progress: Permission denied` - and
+  you cannot edit what it writes. `lab.sh` and `lab.ps1` detect rootless Podman (`docker version`,
+  `docker info`) and add [`compose.podman.yaml`](compose.podman.yaml) through `COMPOSE_FILE`:
+  `userns_mode: keep-id` maps your UID/GID to the same IDs in the control node and in `ee`, as
+  Docker does. `./lab.sh up` says so in its first line. `LAB_PODMAN=1` forces the override,
+  `LAB_PODMAN=0` switches it off; a `COMPOSE_FILE` of your own wins. If you call `docker compose`
+  yourself, pass both files: `docker compose -f compose.yaml -f compose.podman.yaml ...`.
+- **Repair after a start without the override.** The files then belong to a UID of your
+  subordinate range. Give them back to yourself (inside `podman unshare`, root is your user), then
+  recreate the control node:
+  ```bash
+  podman unshare chown -R 0:0 work .lab
+  ./lab.sh down && ./lab.sh up
+  ```
+- **Rootful Podman** (`sudo`) maps the IDs like Docker and needs no override; pass your own IDs as
+  with Docker: `sudo env LAB_UID=$(id -u) LAB_GID=$(id -g) ./lab.sh up`.
+- **Targets.** With rootless Podman the `privileged` targets only get the rights of your user
+  namespace, and systemd in a container needs cgroup v2 with delegated controllers. Untested -
+  reports are welcome.
 
 ### Linux details
 

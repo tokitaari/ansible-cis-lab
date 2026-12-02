@@ -12,7 +12,27 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+- Rootless Podman ([#63](https://github.com/tokitaari/ansible-cis-lab/issues/63)): the
+  container's UIDs landed in the subordinate range, so `learner` could not write `./work` and
+  `./.lab` (`lab check` printed `/lab/.lab/progress: Permission denied` after `PASSED`) and the
+  host user could not edit the work files. New override `compose.podman.yaml` (`userns_mode:
+  keep-id` for `control` and `ee`, `control` starts as root of the user namespace); `lab.sh`
+  and `lab.ps1` detect rootless Podman and add it through `COMPOSE_FILE` (`LAB_PODMAN=1|0`
+  forces / disables it, an own `COMPOSE_FILE` wins). Not tested with Podman by the maintainer.
+  Rebuild: *none* (recreate: `./lab.sh down && ./lab.sh up`)
+- Ownership problems are no longer silent: the entrypoint warns when it cannot chown `./work` or
+  `./.lab` or when `learner` cannot write them (`./lab.sh logs control`); `./lab.sh up` /
+  `resume` (and `lab.ps1`) warn when `learner` or the host user cannot write them and show the
+  owners; `lab check` says *passed, but your progress was not saved* with uid and owner instead
+  of a bare shell error, and `lab lang` fails with the same message. Rebuild: *control*
+
+### Documentation
+- `INSTALL.md` / `INSTALL.de.md`: new section *Podman* (Compose via `podman-docker` or the Podman
+  socket, rootless and the override, repairing the owners with `podman unshare chown`, rootful
+  Podman, targets); `docs/TROUBLESHOOTING(.de).md`: row for `Permission denied` on
+  `.lab/progress` and work files owned by a subordinate UID, with a workaround for rootless
+  Docker. Rebuild: *none*
 
 ## [1.7.0] - 2026-12-02
 
