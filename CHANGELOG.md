@@ -84,8 +84,38 @@ MINOR: new features or exercises, PATCH: fixes.
 - Lesson L19 *Own plugins: filters and callbacks* (`lab lesson 19`): modules and plugins, where
   Ansible finds a plugin, a filter plugin and its errors, lazy containers, a callback plugin with a
   documented option, enabling it, `set_stats` and how values of two calls combine. Rebuild: *none*
+- Exercise 6.03 *Execution Environment: the control node as an image* (stage 6, no CIS section,
+  all eight targets, needs 0.02, reads the targets only): the learner describes the lab's control
+  node as an `ansible-builder` definition (schema version 3, an RPM base image with Python 3.13 or
+  newer, the control node's ansible-core, `ansible.posix`, `community.general` and
+  `cryptography`), runs `ansible-builder create` in the control node, builds the image on the host
+  and runs the starter `site.yml` in it, which writes `ee-run.json` (the controller's versions and
+  the facts of every target). New host commands `./lab.sh ee build` (Compose service `ee` with
+  the profile `ee`, built from `work/6.03/context`, up to three attempts because a Galaxy download
+  can break off) and `./lab.sh ee run <command>` (the image on the lab network with the lab's SSH
+  key, `ansible.cfg` and the caller's uid plus group 0 - without group 0 `ssh` stops with `No user
+  exists for uid ...`), also in `lab.ps1` (not run: no PowerShell in the test environment). The
+  check compares definition, build context and report with the control node itself. README,
+  hints, explanation (EN and DE) with the measured pitfalls: `ansible-builder build` needs a
+  container runtime the control node does not have, builder writes `Dockerfile` without `podman`
+  on the `PATH`, `package_pip` with spaces breaks the build, `cryptography` 51 makes ansible-core
+  2.22.1 print a warning on every command. `tools/run-solutions.sh` runs the new meta key
+  `host_solve` on the host after the solve and after its rerun (result `FAIL (host)`; work
+  directory `.lab/run-work`, image `ansible-cis-lab/ee:run-solutions`), `tools/static-check.sh`
+  accepts the key, lints `execution-environment.yml` with ansible-lint's schema and leaves `.lab/`
+  out of yamllint (the build context in `.lab/run-work` failed the `yaml` step). Measured on
+  WSL2: build without cache 160 s, image 529 MB, the check ~15 s, `tools/run-solutions.sh 6.03`
+  68-73 s, `stage6` 7m15s; the job `solo stage6` gets 35 min. Rebuild: *control*
+- Lesson L20 *Execution environments: the control node as a container image* (`lab lesson 20`):
+  what an EE contains and where it runs, the version 3 definition, `create` and the build context,
+  the four build stages and the dependencies of collections, building and running in the lab, the
+  user and group 0, pins of indirect dependencies, ansible-navigator and AWX. Glossary:
+  ansible-builder, ansible-navigator, bindep, build context, execution environment. Rebuild: *none*
 
 ### Changed
+- `control/requirements.txt` adds `ansible-builder==3.2.0` (6.03) and pins `cryptography==50.0.2`:
+  with 51.0.0, which a rebuild of the control node would install, every command of ansible-core
+  2.22.1 prints `CryptographyDeprecationWarning: DSA is deprecated` (measured). Rebuild: *control*
 - Control image: `ansible` 14.6.0 -> 15.0.0 (replaces Dependabot #64), `ansible-core` pinned to
   2.22.1 (ansible 15.0.0 allows any 2.22.x; the image would otherwise take the newest, and the
   lessons name the measured version) and `ansible-lint` 26.11.0 -> 26.11.1 (replaces #68) in

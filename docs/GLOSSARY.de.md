@@ -15,6 +15,8 @@ verweist auf den Abschnitt der Lektion, der ihn ausführlich erklärt. Im Lab ö
 - **AIDE** - Advanced Intrusion Detection Environment: speichert Prüfsummen und Attribute von Dateien in einer Datenbank (der Baseline) und meldet später, was davon abweicht. ([L09](lessons/L09-auditing-and-integrity.de.md#aide-baseline-prüfung-update))
 - **allow and deny lists** (Allow- und Deny-Listen) - `cron.allow` / `cron.deny` und `at.allow` / `at.deny` entscheiden, wer `crontab` und `at` benutzen darf. Eine vorhandene Allow-Datei gewinnt; bestehende Jobs bleiben unberührt. ([L06](lessons/L06-job-schedulers.de.md#wer-planen-darf-allow--und-deny-listen))
 - **`always` (tag)** - Besonderes Tag: der Task läuft auch, wenn `--tags` andere Tags auswählt. Nur `--skip-tags always` hält ihn an. ([L07](lessons/L07-roles-tags-project-structure.de.md#tags-auswählen-was-läuft))
+- **ansible-builder** - Werkzeug, das eine Definition für ein Execution Environment (`execution-environment.yml`, Schema-Version 3) in einen Build-Kontext verwandelt (`ansible-builder create`) und das Image mit Podman oder Docker baut (`build`). ([L20](lessons/L20-execution-environments.de.md#die-definitionsdatei))
+- **ansible-navigator** - Kommandozeilenwerkzeug, das Playbooks mit Podman oder Docker in einem Execution Environment ausführt: `ansible-navigator run site.yml --eei <image>`. ([L20](lessons/L20-execution-environments.de.md#wo-ees-laufen))
 - **`any_errors_fatal`** - Play-Schlüsselwort: ein Fehler auf einem Host beendet das Play für alle Hosts. ([L14](lessons/L14-production-rollout.de.md#fehlersemantik-wer-hält-an-wenn-etwas-scheitert))
 - **`assert`** - `ansible.builtin.assert` schlägt fehl, wenn eine Bedingung falsch ist - das Werkzeug, um Eingaben vor der ersten Änderung zu prüfen. ([L11](lessons/L11-profiles-exceptions-and-data-driven-roles.de.md#ausnahmen-sind-datensätze-und-eingaben-werden-geprüft-bevor-etwas-läuft))
 - **`async` / `poll` / `async_status`** - Einen Task im Hintergrund auf dem Target ausführen: `async` ist die maximale Laufzeit in Sekunden, `poll: 0` kehrt sofort zurück, `async_status` fragt das Ergebnis später ab. ([L09](lessons/L09-auditing-and-integrity.de.md#langlaufende-tasks-async-poll-und-async_status))
@@ -29,8 +31,10 @@ verweist auf den Abschnitt der Lektion, der ihn ausführlich erklärt. Im Lab ö
 
 - **batch** (Welle) - Eine Gruppe von Hosts in einem Rollout mit `serial`. Die nächste Welle beginnt, wenn die vorige fertig ist. ([L14](lessons/L14-production-rollout.de.md#wellen-wellenlisten-und-die-prüfung-nach-jeder-welle))
 - **`become`** - Die Rechteausweitung von Ansible: der Task läuft auf dem Target als anderer Benutzer, standardmäßig als root (im Lab über sudo). ([L00](lessons/L00-lab-and-ansible-basics.de.md#das-lab-ein-control-node-acht-targets))
+- **bindep** - Format für Systempaket-Anforderungen: ein Paket je Zeile mit Plattform- und Profil-Selektoren, z. B. `openssh-clients [platform:rpm]`. ansible-builder installiert nur die Zeilen ohne Profil. ([L20](lessons/L20-execution-environments.de.md#von-der-definition-zum-image-create-der-kontext-vier-stufen))
 - **`blacklist` (modprobe)** - Sagt `modprobe`, die eigenen Aliasse eines Moduls zu ignorieren. Ein ausdrückliches Laden über den Namen stoppt es nicht; `install <modul> /bin/false` schon. ([L05](lessons/L05-kernel-modules-and-sysctl.de.md#kernelmodule-wer-sie-lädt-und-was-modprobed-stoppen-kann))
 - **`block` / `rescue` / `always`** - Gruppiert Tasks. `rescue` läuft, wenn ein Task im Block scheitert, `always` läuft in jedem Fall - ein Weg zurück nach einer gescheiterten Änderung. ([L02](lessons/L02-safe-changes.de.md#ein-weg-zurück-das-risiko-ordnen))
+- **build context (ansible-builder)** (Build-Kontext) - Das Verzeichnis, das `ansible-builder create` schreibt: ein `Dockerfile` (Docker) oder `Containerfile` (Podman) und `_build/` mit den Anforderungen und Skripten. Eine Container-Runtime baut daraus das Image. ([L20](lessons/L20-execution-environments.de.md#von-der-definition-zum-image-create-der-kontext-vier-stufen))
 
 ## C
 
@@ -65,6 +69,7 @@ verweist auf den Abschnitt der Lektion, der ihn ausführlich erklärt. Im Lab ö
 
 - **enforce mode** (Enforce-Modus) - Der Lauf der Rolle, der die Targets in den beschriebenen Zustand bringt. Er teilt seinen Codepfad mit dem Audit-Modus. ([L10](lessons/L10-compliance-reporting.de.md#ein-codepfad-für-audit-und-enforce))
 - **exception** (Ausnahme) - Eine dokumentierte Abweichung von einer Kontrolle: ein Datensatz mit Kontroll-ID, Begründung und Ablaufdatum, geprüft, bevor etwas läuft. ([L11](lessons/L11-profiles-exceptions-and-data-driven-roles.de.md#ausnahmen-sind-datensätze-und-eingaben-werden-geprüft-bevor-etwas-läuft))
+- **execution environment (EE)** - Container-Image mit einem Control-Node, gemacht zum Ausführen von Automatisierung: Python, ansible-core, ansible-runner, Collections, Python- und Systempakete. AWX, Automation Platform und ansible-navigator führen Jobs darin aus. ([L20](lessons/L20-execution-environments.de.md#was-ein-execution-environment-enthält))
 
 ## F
 

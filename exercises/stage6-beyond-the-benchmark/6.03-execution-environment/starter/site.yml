@@ -1,0 +1,30 @@
+---
+# Exercise 6.03 - run this playbook INSIDE your execution environment, on the host:
+#   ./lab.sh ee run ansible-playbook site.yml      (from work/6.03)
+# It reads the targets only (facts) and writes ee-run.json next to itself: which Ansible,
+# Python and collections the controller had, and what it saw on every target.
+- name: Facts of every target
+  hosts: targets
+  gather_facts: true
+  tasks:
+    - name: Remember distribution and version
+      ansible.builtin.set_fact:
+        ee_target_os: "{{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+
+- name: Report of the controller that ran this play
+  hosts: localhost
+  gather_facts: true
+  tasks:
+    - name: Write ee-run.json next to the playbook
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/ee-run.json"
+        mode: "0644"
+        content: "{{ ee_report | to_nice_json }}\n"
+      vars:
+        ee_report:
+          controller_core: "{{ ansible_version.full }}"
+          controller_python: "{{ ansible_facts['python_version'] }}"
+          controller_os: "{{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+          ansible_posix: "{{ lookup('community.general.collection_version', 'ansible.posix') }}"
+          community_general: "{{ lookup('community.general.collection_version', 'community.general') }}"
+          targets: "{{ dict(groups['targets'] | zip(groups['targets'] | map('extract', hostvars) | map(attribute='ee_target_os', default='unreachable'))) }}"

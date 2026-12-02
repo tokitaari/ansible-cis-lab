@@ -25,7 +25,7 @@ being bored or overwhelmed:
 | **3 Intermediate** | structure everything as a role with tags, wrap CLIs idempotently, work with PAM tooling, design audit rules | ~4.5 h |
 | **4 Advanced** | write audit-only reports, implement profiles and exceptions, build data-driven multi-platform roles, handle secrets, roll out firewalls safely, run long jobs async, configure one logger per host, verify package signatures | ~11.5 h |
 | **5 Capstone** | deliver a production-grade CIS role with audit/enforce mode and a safe rollout, and review third-party roles critically | ~7 h |
-| **6 Beyond the benchmark** | test a role with Molecule and testinfra against the lab targets, with expected values of your own; write filter and callback plugins for the compliance report | ~3 h |
+| **6 Beyond the benchmark** | test a role with Molecule and testinfra against the lab targets, with expected values of your own; write filter and callback plugins for the compliance report; build the control node as an execution environment with ansible-builder | ~4.5 h |
 
 ## Lessons
 
@@ -56,6 +56,7 @@ answers. L01 belongs to no single exercise: read it after L00. The [glossary](GL
 | [L16 - Package signatures: apt, dnf, zypper, pacman and apk](lessons/L16-package-signatures.md) | 4.10 | ~25 min |
 | [L18 - Testing roles: Molecule, testinfra and tests that can fail](lessons/L18-testing-roles.md) | 6.01 | ~20 min |
 | [L19 - Own plugins: filters and callbacks](lessons/L19-own-plugins.md) | 6.02 | ~25 min |
+| [L20 - Execution environments: the control node as a container image](lessons/L20-execution-environments.md) | 6.03 | ~20 min |
 
 ## Recommended order and dependencies
 
@@ -63,8 +64,8 @@ answers. L01 belongs to no single exercise: read it after L00. The [glossary](GL
 - Stage 2 exercises are independent of each other.
 - **3.01** collects 0.04-2.06 into a role; **4.03** extends it with stage 3; **5.01** turns it into the capstone.
 - 4.01, 4.02, 4.04-4.10 are independent "toolbox" exercises - pick by interest.
-- Stage 6 goes beyond the benchmark. **6.01** brings its own small role (`cis_mini`) and needs only 0.02, not 5.01; **6.02** takes its findings from the read-only role `cis_probe` in `ansible/roles/` and needs only 0.02 as well.
-- **Starter files** exist for the playbook exercises of stages 0-2, plus the empty role skeleton of 3.01, the role `cis_mini` of 6.01 and the `site.yml` of 6.02. From stage 3 on you
+- Stage 6 goes beyond the benchmark. **6.01** brings its own small role (`cis_mini`) and needs only 0.02, not 5.01; **6.02** takes its findings from the read-only role `cis_probe` in `ansible/roles/` and needs only 0.02 as well; **6.03** builds an image of the control node with Docker on the host (`./lab.sh ee build`, `./lab.sh ee run`) and reads the targets only.
+- **Starter files** exist for the playbook exercises of stages 0-2, plus the empty role skeleton of 3.01, the role `cis_mini` of 6.01 and the `site.yml` of 6.02 and 6.03. From stage 3 on you
   extend your own role and playbooks, so `lab start` mostly just creates the work directory.
 - `lab start` warns when an exercise builds on one you have not passed yet (`requires` in its `meta.yml`).
 - Before 3.01, 4.03 and 5.01: `./lab.sh reset all` so that the regression checks prove your role works on fresh hosts.
