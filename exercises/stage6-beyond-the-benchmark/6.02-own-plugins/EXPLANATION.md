@@ -62,7 +62,7 @@ which hides why. The values in `stats.custom` are Ansible's tagged types (`_Ansi
 
 #### Enabling, options, and errors that do not fail
 `CALLBACK_NEEDS_ENABLED = True` keeps the callback quiet until `ANSIBLE_CALLBACKS_ENABLED` names
-it. The check's step 7 runs once with the variable *unset*: measured with ansible-core 2.21, an
+it. The check's step 7 runs once with the variable *unset*: measured with ansible-core 2.22, an
 empty `ANSIBLE_CALLBACKS_ENABLED=` silences even a callback with `NEEDS_ENABLED = False`, so only
 an unset variable shows the difference. An `ansible.cfg` in `/lab/work/6.02` does not help: the
 control node sets `ANSIBLE_CONFIG`, and Ansible reads that one file only.

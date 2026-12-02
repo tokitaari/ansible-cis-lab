@@ -50,7 +50,7 @@ auf die Abschnitte der Lektionen.
 | [L09 - Auditing und Integrität: auditd, AIDE und langlaufende Tasks](lessons/L09-auditing-and-integrity.de.md) | 3.04, 4.08 | ~35 Min. |
 | [L10 - Compliance-Berichte: Audit-Modus, Enforce-Modus und Custom Facts](lessons/L10-compliance-reporting.de.md) | 4.01, 4.05, 5.01 | ~30 Min. |
 | [L11 - Profile, Ausnahmen und datengetriebene Rollen: eine Rolle, viele Adressaten](lessons/L11-profiles-exceptions-and-data-driven-roles.de.md) | 4.02, 4.03 | ~35 Min. |
-| [L12 - Geheimnisse mit Ansible Vault: ein Passwort aus Git und aus dem Log heraushalten](lessons/L12-secrets-with-ansible-vault.de.md) | 4.04 | ~30 Min. |
+| [L12 - Geheimnisse mit Ansible Vault: ein Passwort aus Git und aus dem Log heraushalten](lessons/L12-secrets-with-ansible-vault.de.md) | 4.04 | ~35 Min. |
 | [L13 - Host-Firewall mit nftables: die Regeln ändern, über die du den Host erreichst](lessons/L13-host-firewall-nftables.de.md) | 4.07 | ~30 Min. |
 | [L14 - Rollout in Produktion: Fehlerbehandlung, Vorabprüfung, Wellen und Community-Rollen](lessons/L14-production-rollout.de.md) | 5.02, 5.03 | ~35 Min. |
 | [L15 - Systemprotokollierung: journald, rsyslog und BusyBox-syslogd](lessons/L15-system-logging.de.md) | 4.09 | ~25 Min. |

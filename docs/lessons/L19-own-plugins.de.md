@@ -41,7 +41,7 @@ Bildschirmausgabe. Jede Art ist ein *Plugin-Typ* mit einem eigenen Verzeichnisna
 | lookup | `lookup_plugins/` | `lookup('name', ...)` |
 | callback | `callback_plugins/` | reagiert auf Ereignisse des Laufs (Task gestartet, Host gescheitert, Lauf beendet) |
 
-Ansible findet ein Plugin an vier Stellen, gemessen mit ansible-core 2.21:
+Ansible findet ein Plugin an vier Stellen, gemessen mit ansible-core 2.22:
 
 - neben der **Playbook-Datei**: `filter_plugins/` im Verzeichnis von `site.yml` (ein Playbook,
   das von `/dev/stdin` gelesen wird, hat kein solches Verzeichnis);
@@ -245,7 +245,7 @@ nach auf.
 `CALLBACK_NEEDS_ENABLED = True` heißt: Der Callback läuft nur, wenn sein Name in
 `callbacks_enabled` steht (`ANSIBLE_CALLBACKS_ENABLED`, eine kommagetrennte Liste). Ohne die
 Konstante führt Ansible ihn aus, wann immer es ihn findet - jedes Playbook neben diesem Verzeichnis
-würde die Dateien des Callbacks schreiben. Gemessen mit ansible-core 2.21: Auch ein *leeres*
+würde die Dateien des Callbacks schreiben. Gemessen mit ansible-core 2.22: Auch ein *leeres*
 `ANSIBLE_CALLBACKS_ENABLED=` hielt einen solchen Callback still; nur eine nicht gesetzte Variable
 ließ ihn laufen.
 

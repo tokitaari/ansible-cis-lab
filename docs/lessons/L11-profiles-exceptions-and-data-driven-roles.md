@@ -43,7 +43,7 @@ Three details decide whether that works.
 **The type.** `-e name=value` always arrives as a string. In a test `-e lesson11_level=2` was a
 `str` and `-e '{"lesson11_level": 2}'` an `int`; a number written in a YAML file such as
 `defaults/main.yml` is an `int`. `when: lesson11_level >= 2` with the string stops the play with
-`'>=' not supported between instances of '_AnsibleTaggedStr' and 'int'` (ansible-core 2.21.6).
+`'>=' not supported between instances of '_AnsibleTaggedStr' and 'int'` (ansible-core 2.22.1).
 Convert where you compare, with `| int`, and the command line works either way.
 
 **The block.** A `when` on a block is copied to every task inside it, and each task evaluates it
@@ -180,7 +180,7 @@ field names and prints what Ansible makes of the dates.
 ```
 
 Save it as `waivers.yml` and run `ansible-playbook waivers.yml`. Four facts come out of it (all
-measured on ansible-core 2.21.6):
+measured on ansible-core 2.22.1):
 
 - The unquoted `2027-01-31` is a **date** object, the quoted one a **string**. `to_datetime` wants
   text: on the date it fails with `strptime() argument 1 must be str, not _AnsibleTaggedDate`.

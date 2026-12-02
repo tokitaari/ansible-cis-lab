@@ -9,7 +9,7 @@ audit mode, exceptions and staged rollout.
 ```
               ┌─────────────────────────── network "lab" 172.31.250.0/24 ───────────────────────────┐
   you ──► control  ──ssh──►  debian · ubuntu · rocky · alma · fedora · opensuse · arch · alpine
-         (ansible-core 2.21,     systemd as PID 1 ................................ OpenRC (busybox init)
+         (ansible-core 2.22,     systemd as PID 1 ................................ OpenRC (busybox init)
           lint, lab CLI)         deliberately non-compliant on first start
 ```
 

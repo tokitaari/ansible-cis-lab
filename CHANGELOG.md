@@ -86,6 +86,29 @@ MINOR: new features or exercises, PATCH: fixes.
   documented option, enabling it, `set_stats` and how values of two calls combine. Rebuild: *none*
 
 ### Changed
+- Control image: `ansible` 14.6.0 -> 15.0.0 (replaces Dependabot #64), `ansible-core` pinned to
+  2.22.1 (ansible 15.0.0 allows any 2.22.x; the image would otherwise take the newest, and the
+  lessons name the measured version) and `ansible-lint` 26.11.0 -> 26.11.1 (replaces #68) in
+  `control/requirements.txt`. ansible-core 2.22 masks registered secrets (vault values, the vault
+  password, values of sensitive module options) as `$REDACTED$` in everything it prints. Lesson
+  L12 and the 4.04 explanation describe this new layer, measured against 2.21.6: the `--diff` of
+  `copy`, the `debug` of a registered result, `ansible-inventory --list` and the command line of a
+  failing task now show `$REDACTED$`; the `leak.yml` demo gains a task that prints a `b64encode`
+  copy of the secret in plaintext; two new pitfalls (`debug` cannot show a secret any more, a short
+  vaulted value is masked inside words and makes a changed task show `ok`), self-check answers 1
+  and 5, the glossary entry *secret masking*, reading time ~35 min. L00 mentions the new
+  deprecation warning for top-level fact variables (`inject_facts_as_vars`, removal named for
+  2.24). The 5.01 explanation explains the new deprecation warning about `skipped_reason` (a loop
+  over an empty list in `controls/accounts.yml`, copied into `cis_control_results`; harmless,
+  removed in 2.24). The other version-tagged statements (L04, L07, L10, L11, L13
+  `wait_for_connection` defaults, L19, README diagram, explanations of 0.03, 1.01, 3.01, 4.01 and
+  6.02) were measured again with 2.22.0 and 2.22.1 and gave the same result; L13's test of a job
+  and a killed SSH connection was repeated against the lab's debian target with the same result. L07
+  now lists `files/` and `templates/` in the skeleton of `ansible-galaxy role init`: the text said
+  they were missing, but 2.21.6 and 2.22.1 both create them, empty. `lab check 3.01`, `4.03` and
+  `5.01` now print two deprecation warnings of ansible-core about its `oneline` and `tree`
+  callbacks: they come from the plugin list of ansible-lint, not from the lab's files. Measured
+  with `tools/run-solutions.sh all` on WSL2: 43 runs passed, 6 skipped. Rebuild: *control*
 - `control/requirements.txt` pins `molecule==26.11.1` and `pytest-testinfra==10.2.2` for 6.01
   (they resolve with `ansible==14.6.0` and `ansible-lint==26.11.0` without changing a pin and
   add `pytest`, `pluggy`, `iniconfig` and `enrich`). Rebuild: *control*

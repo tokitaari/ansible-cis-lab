@@ -107,7 +107,7 @@ puts the time into the file name or a log.
 
 **Bonus - controls as data:** a list in play `vars` with `ok: "{{ ... }}"` per entry works: play
 vars are templated lazily per host and gave real booleans in our test. Strings read from a file
-through `from_json` stayed literal text (ansible-core 2.21.6): data is not templated a second time.
+through `from_json` stayed literal text (ansible-core 2.22.1): data is not templated a second time.
 5.01's registry is the bigger version of this idea, with a task file per control.
 
 ### Further reading

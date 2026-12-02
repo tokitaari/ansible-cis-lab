@@ -226,7 +226,7 @@ Die Ergebnisse liegen in Variablen jedes Hosts. Ein Play auf `localhost` liest s
 Play desselben Laufs noch da (getestet). Ein Host, der ausfiel, nicht erreichbar war oder per `-l`
 ausgelassen wurde, hat diese Variable nicht, und ein ungeschütztes Lesen stoppt das Berichts-Play
 mit `object of type 'HostVarsVars' has no attribute '...'` (der Wortlaut stammt aus ansible-core
-2.21). Schütze das Lesen - und überspringe solche Hosts nicht einfach: ein Bericht, der einen Host
+2.22). Schütze das Lesen - und überspringe solche Hosts nicht einfach: ein Bericht, der einen Host
 stillschweigend auslässt, liest sich wie „alles in Ordnung“. Führe sie als *no data* auf.
 
 ```yaml

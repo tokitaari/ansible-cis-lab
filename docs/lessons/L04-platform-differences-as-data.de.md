@@ -162,7 +162,7 @@ weg, sodass der Standard des Moduls gilt; `| mandatory('message')` bricht mit ei
 Wahl ab. Ein `default` verschluckt auch einen *Tippfehler* im Variablennamen, setze es also nur
 ein, wo der Wert wirklich optional ist.
 
-Ein `when` ist ein Jinja2-Ausdruck ohne Klammern und muss in ansible-core 2.21 einen Boolean
+Ein `when` ist ein Jinja2-Ausdruck ohne Klammern und muss in ansible-core 2.22 einen Boolean
 liefern: `when: "'yes'"` scheitert mit "Conditionals must have a boolean result". Schreibe den
 Vergleich aus (`when: answer == 'yes'`).
 

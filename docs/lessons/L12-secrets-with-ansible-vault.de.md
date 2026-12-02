@@ -4,15 +4,15 @@
 
 | Übungen | CIS-Abschnitte | Lesezeit | Baut auf |
 |---|---|---|---|
-| 4.04 | 5.2, 5.4.1 | ~30 Min. | L02, L04, L08 |
+| 4.04 | 5.2, 5.4.1 | ~35 Min. | L02, L04, L08 |
 
 Automatisierung braucht Geheimnisse: das Passwort eines Notfallkontos, einen API-Token, einen
 Schlüssel. Ein Playbook liegt in Git, seine Ausgabe in Terminals, Job-Logs und Tickets; ein
 Geheimnis, das dort im Klartext steht, ist verloren. Ansible Vault verschlüsselt, was gespeichert
-wird; `no_log` und ein paar Gewohnheiten halten es aus dem heraus, was ausgegeben wird; und ein
-Passwort, das auf einem Host landet, muss so zu einem Hash werden, dass nicht jeder Lauf eine
-Änderung ist. Diese Lektion behandelt die drei Bausteine und die Stellen, an denen jeder von ihnen
-nicht mehr hilft.
+wird; die Maskierung von ansible-core, `no_log` und ein paar Gewohnheiten halten es aus dem heraus,
+was ausgegeben wird; und ein Passwort, das auf einem Host landet, muss so zu einem Hash werden,
+dass nicht jeder Lauf eine Änderung ist. Diese Lektion behandelt die drei Bausteine und die
+Stellen, an denen jeder von ihnen nicht mehr hilft.
 
 ## Lernziele
 
@@ -23,7 +23,7 @@ Nach dieser Lektion kannst du ...
 - [ ] zwischen einer verschlüsselten Datei und einem einzelnen verschlüsselten Wert wählen und Variablennamen auffindbar halten
 - [ ] erklären, warum ein Hash mit zufälligem Salt eine Passwort-Task bei jedem Lauf `changed` melden lässt
 - [ ] sagen, was ein fester Salt ändert, welche Regeln ein Salt einhalten muss und warum der Control-Node eine Rolle spielt
-- [ ] vorhersagen, welche Ausgabe ein Geheimnis zeigt (`-v`, `--diff`, ein registriertes Ergebnis, `debug`), mit und ohne `no_log`
+- [ ] vorhersagen, welche Ausgabe ein Geheimnis zeigt (`-v`, `--diff`, ein registriertes Ergebnis, `debug`), mit und ohne `no_log`, und was die Maskierung von ansible-core 2.22 daran ändert
 - [ ] `no_log` zum Debuggen abschalten, ohne die Task zu ändern
 - [ ] die häufigen Vault-Fehler und die `ansible-lint`-Falle erkennen
 
@@ -41,13 +41,14 @@ Die beiden anderen Orte schützt es nicht. Während ein Play läuft, hält der C
 entschlüsselten Wert und gibt ihn an Module weiter, und ein Modul, dem ein Klartext-Passwort
 übergeben wird, tut damit, was es eben tut. Die Ausgabe ist ein eigenes Problem: Ein Task-Ergebnis,
 ein `--diff`, eine `debug`-Meldung oder ein Fehlertext kann den Wert in einem Terminal, einem
-CI-Log oder einem AWX-Jobprotokoll ausgeben. Darum geht es im dritten Konzept dieser Lektion.
-Zuerst die Mechanik.
+CI-Log oder einem AWX-Jobprotokoll ausgeben. Seit ansible-core 2.22 maskiert Ansible in dieser
+Ausgabe die Werte, die es als geheim kennt; das dritte Konzept dieser Lektion behandelt, was das
+abfängt und was bleibt. Zuerst die Mechanik.
 
 ### Vault: Dateien, Passwörter, IDs
 
 Eine Vault-Datei ist eine Textdatei, deren erste Zeile ein Header ist und deren Rumpf aus
-Hexadezimalzeichen besteht. Im Lab (ansible-core 2.21.6) lautet der Header
+Hexadezimalzeichen besteht. Im Lab (ansible-core 2.22.1) lautet der Header
 `$ANSIBLE_VAULT;1.1;AES256`. Die Chiffre ist AES-256 im Zählermodus mit einem HMAC-SHA256 über das
 Ergebnis, und der Schlüssel wird mit PBKDF2 aus dem Vault-Passwort abgeleitet (gelesen aus
 `ansible/parsing/vault/__init__.py` dieser Version). Zwei Folgen sind in der Praxis wichtig. Die
@@ -200,7 +201,7 @@ Ein stabiler Hash braucht also einen Salt, den du kontrollierst. Vier Punkte geh
   der pro Host verschieden, aber aus etwas Stabilem abgeleitet ist, bleibt wiederholbar und
   vermeidet das. Wie du ihn ableitest, ist dein Entwurf; er muss ein gültiger Salt sein und darf
   sich zwischen Läufen nicht ändern.
-- **Der Control-Node.** In ansible-core 2.21.6 benutzt `password_hash` die libxcrypt-Bibliothek des
+- **Der Control-Node.** In ansible-core 2.22.1 benutzt `password_hash` die libxcrypt-Bibliothek des
   Control-Nodes, wenn sie vorhanden ist (`-vv` gibt `Using CryptHash to hash input with
   'sha512_crypt'` aus), und passlib nur als Rückfall. Mit libxcrypt ist der übergebene Salt nur
   Ausgangsmaterial, aus dem die Bibliothek den Salt macht, den sie schreibt: Aus der Eingabe
@@ -221,16 +222,22 @@ ist.
 ### no_log: was es verbirgt und was nicht
 
 Viele Tasks geben ihr Ergebnis aus. Eine Task, die ein Geheimnis anfasst, muss dafür sorgen, dass es
-nicht darin steht, und dafür gibt es zwei Schichten. Die erste ist das Modul: Es erklärt, welche
-seiner Argumente sensibel sind, und maskiert sie im Ergebnis. Von den getesteten Modulen maskiert
-`user` das `password` (das Ergebnis zeigt `"password": "NOT_LOGGING_PASSWORD"`, und weder Hash noch
-Klartext tauchten in `-v`, `-vvv`, `--diff` oder in der Ausgabe einer fehlschlagenden Task auf), und
-`copy` maskiert `content`. Die zweite Schicht ist das Task-Schlüsselwort `no_log: true`, das das
-ganze Ergebnis verbirgt. Es zählt überall dort, wo ein Geheimnis kein Argument ist, das das Modul
-kennt: in einer Kommandozeile, in einem `copy`, das mit `--diff` angezeigt wird, in einer Variable,
-die eine spätere Task ausgibt. Das Play unten legt ein Geheimnis an vier solche Stellen, nach einer Vorbereitungs-Task für
-das Verzeichnis (die Targets sind eigene Hosts, und `copy` legt keine Elternverzeichnisse an). Das
-Zurücklesen wird im Check-Modus übersprungen, weil die Datei dann noch nicht existiert:
+nicht darin steht, und seit ansible-core 2.22 gibt es dafür drei Schichten. Die erste wirkt ohne
+dein Zutun: Ansible *registriert* die Werte, die es als geheim kennt - jeden Wert, den es aus einem
+Vault entschlüsselt, das Vault-Passwort selbst, die Werte von Moduloptionen, die als sensibel
+markiert sind, Passwörter aus einer `--ask-...`-Abfrage - und ersetzt jedes Vorkommen in allem,
+was es ausgibt, durch `$REDACTED$`, auch innerhalb längerer Zeichenketten. ansible-core 2.21 und
+älter haben diese Schicht nicht. Die zweite ist das Modul: Es erklärt, welche seiner Argumente
+sensibel sind, und maskiert sie im Ergebnis. Von den getesteten Modulen maskiert `user` das
+`password` (das Ergebnis zeigt `"password": "NOT_LOGGING_PASSWORD"`, und weder Hash noch Klartext
+tauchten in `-v`, `-vvv`, `--diff` oder in der Ausgabe einer fehlschlagenden Task auf, mit 2.21.6
+und mit 2.22.1), und `copy` maskiert `content`. Die dritte Schicht ist das Task-Schlüsselwort
+`no_log: true`, das das ganze Ergebnis verbirgt. Es zählt überall dort, wo ein Geheimnis kein Wert
+ist, den Ansible kennt, oder nicht in der Form, die es kennt: in einer Kommandozeile, in einem
+`copy`, das mit `--diff` angezeigt wird, in einer Variable, die eine spätere Task ausgibt oder
+verändert. Das Play unten legt ein Geheimnis an fünf solche Stellen, nach einer Vorbereitungs-Task
+für das Verzeichnis (die Targets sind eigene Hosts, und `copy` legt keine Elternverzeichnisse an).
+Das Zurücklesen wird im Check-Modus übersprungen, weil die Datei dann noch nicht existiert:
 
 ```yaml
 - name: Where does a secret show up?
@@ -271,6 +278,11 @@ Zurücklesen wird im Check-Modus übersprungen, weil die Datei dann noch nicht e
       ansible.builtin.debug:
         msg: "{{ lesson12_read.stdout }}"
       when: not ansible_check_mode
+
+    - name: Print an encoded copy of it
+      ansible.builtin.debug:
+        msg: "{{ lesson12_read.stdout | b64encode }}"
+      when: not ansible_check_mode
 ```
 
 Speichere es als `/tmp/lesson12/leak.yml` und führe es mit `--diff` aus (ein zweiter Lauf meldet
@@ -280,22 +292,37 @@ Speichere es als `/tmp/lesson12/leak.yml` und führe es mit `--diff` aus (ein zw
 ansible-playbook leak.yml --vault-password-file .vault-pass --diff
 ```
 
-Die erste Task zeigt das Geheimnis in ihrem Diff als `+token=tok-4711`, obwohl das Modul `copy` den
-Inhalt im Ergebnis maskiert: Bei `-v` und `-vvv` tauchte das Geheimnis nicht auf. Die zweite Task
-gibt weder Diff noch Ergebnis aus (`no_log` unterdrückt auch den Diff; `diff: false` an der Task
-tut das für den Diff allein). Die letzte Task gibt das Geheimnis aus, und das ist der Kern der
-Lektion: `no_log` hindert *diese* Task am Ausgeben, aber die registrierte Variable enthält den Wert
-weiter, und alles, was sie später liest, darf ihn zeigen. Dasselbe gilt für `ansible-inventory
---list` (es gab den entschlüsselten Wert einer verschlüsselten Gruppenvariable aus) und für `debug`
-mit `var:`. Gib nicht aus, was du aus einer Task mit Geheimnis registriert hast, und registriere es
-nur, wenn die nächste Task es braucht.
+Mit ansible-core 2.22.1 zeigt die erste Task in ihrem Diff `+token=$REDACTED$`; mit 2.21.6 zeigte
+derselbe Diff `+token=tok-4711`. Das Modul `copy` maskiert den Inhalt auch im Ergebnis: Bei `-v`
+und `-vvv` tauchte das Geheimnis nicht auf. Die zweite Task gibt weder Diff noch Ergebnis aus
+(`no_log` unterdrückt auch den Diff; `diff: false` an der Task tut das für den Diff allein). Die
+vierte Task gibt `token=$REDACTED$` aus: `no_log` hat nur *jene* frühere Task am Ausgeben
+gehindert, die registrierte Variable enthält den Wert weiter, und nur die Maskierung hält das
+`debug` davon ab, ihn zu zeigen. Mit 2.21.6 gab es `token=tok-4711` aus, ebenso `ansible-inventory
+--list` (den entschlüsselten Wert einer verschlüsselten Gruppenvariable) und `debug` mit `var:`;
+2.22.1 maskiert beides. Die letzte Task ist der Kern der Lektion: Die Maskierung vergleicht exakte
+Zeichenketten, und `b64encode` erzeugt eine neue. Die Task gibt `dG9rZW49dG9rLTQ3MTE=` aus, und
+`printf dG9rZW49dG9rLTQ3MTE= | base64 -d` liefert wieder `token=tok-4711`. Dasselbe gilt für
+`upper` oder einen Ausschnitt des Werts (beides gemessen) und für die Datei auf dem Host, die den
+Klartext enthält. Gib nicht aus, was du aus einer Task mit Geheimnis registriert hast, und
+registriere es nur, wenn die nächste Task es braucht.
+
+Die Maskierung hat zwei Nebenwirkungen. Ein `debug` kann ein registriertes Geheimnis nicht mehr
+zeigen, bei keiner Ausführlichkeitsstufe, und es gibt keinen Schalter für eine einzelne Task; um
+einen Wert beim Debuggen anzusehen, schreib ihn auf einem Wegwerf-Host in eine Datei und lies ihn
+dort. Und ein kurzes Geheimnis wird überall maskiert, wo es vorkommt: Mit einem verschlüsselten Wert
+`an` gab ansible-core 2.22.1 `TASK [$REDACTED$sible.builtin.debug]` aus, zeigte eine geänderte
+Task als `ok`, schrieb `ch$REDACTED$ged=2` in den Recap, und ein `debug` gab gar nichts aus, weil
+die Schlüssel seines eigenen Ergebnisses maskiert waren. Verschlüssele nur Werte, die lang sind und
+nicht in gewöhnlichem Text vorkommen. Auch das Vault-Passwort wird registriert: Ein `debug`, dessen
+Text es enthielt, gab `$REDACTED$` aus.
 
 Drei weitere Einzelheiten. In einer Schleife verbirgt `no_log` auch das Element: Das Label wird zu
 `(censored due to no_log)`. Ein Fehler in einer `no_log`-Task wird ohne Ursache gemeldet, nur
 `Module failed: The command exited with a non-zero return code.`, sodass sich eine kaputte Task
 schwer debuggen lässt. Und eine Kommandozeile geben Module aus, die sie zurückmelden: Ein `command`
-mit dem Geheimnis im Argument zeigte es bei `-v` und in seiner Fehlermeldung. Der übliche
-Kompromiss ist eine Variable, die entscheidet:
+mit dem Geheimnis im Argument zeigte es mit 2.21.6 bei `-v` und in seiner Fehlermeldung (2.22.1
+gibt an seiner Stelle `$REDACTED$` aus). Der übliche Kompromiss ist eine Variable, die entscheidet:
 
 ```yaml
 - name: no_log that can be switched off
@@ -314,11 +341,13 @@ Kompromiss ist eine Variable, die entscheidet:
 ```
 
 Speichere es als `/tmp/lesson12/nolog.yml`. Der Standardlauf gibt für den Fehler eine
-`censored`-Meldung aus; `-e lesson12_show=true` gibt den Befehl aus, einschließlich `tok-4711`.
-Benutze die zweite Form nur auf einem Wegwerf-Host und nie in der CI. Einen globalen Schalter gibt
-es (`ANSIBLE_NO_LOG=true`; der Diff von `leak.yml` zeigte damit kein Geheimnis), er verbirgt aber
-die Details jeder Task, auch die, die du lesen willst; das Schlüsselwort mit einer Variable
-entscheidet pro Task. Alle diese Ergebnisse stammen aus ansible-core 2.21.6; welche
+`censored`-Meldung aus; `-e lesson12_show=true` gibt das ganze Ergebnis aus: die Meldung und die
+Kommandozeile, mit dem Token als `$REDACTED$` (2.22.1) oder als `tok-4711` (2.21.6). Benutze die
+zweite Form nur auf einem Wegwerf-Host und nie in der CI: Die Maskierung übersieht eine veränderte
+Kopie, und ein älterer Control-Node maskiert gar nichts. Einen globalen Schalter gibt es
+(`ANSIBLE_NO_LOG=true`; der Diff von `leak.yml` zeigte damit kein Geheimnis), er verbirgt aber die
+Details jeder Task, auch die, die du lesen willst; das Schlüsselwort mit einer Variable entscheidet
+pro Task. Alle diese Ergebnisse stammen aus ansible-core 2.22.1, verglichen mit 2.21.6; welche
 Modulargumente maskiert werden, entscheidet jedes Modul selbst und kann bei anderen Modulen oder in
 anderen Versionen abweichen, also sieh dir die Ausgabe eines Testlaufs an, bevor du dich darauf
 verlässt.
@@ -382,8 +411,10 @@ eigenen Grund.
 | `Attempting to decrypt but no vault secrets found` | das Play lädt eine verschlüsselte Datei, und es wurde keine Passwortquelle angegeben | `--vault-password-file`, `ANSIBLE_VAULT_PASSWORD_FILE` oder `--ask-vault-pass` |
 | `Decryption failed (no vault secrets were found that could decrypt)` | falsches Passwort, oder eine Datei mit Label, zu dem die `--vault-id` fehlt | das Passwort verwenden, mit dem die Datei verschlüsselt wurde; jede `--vault-id` angeben, die das Play braucht |
 | `ansible-lint` meldet `internal-error` für `ansible-playbook --syntax-check` | die Syntaxprüfung lädt die verschlüsselte Datei und hat kein Passwort | vor dem Linten `ANSIBLE_VAULT_PASSWORD_FILE` setzen (damit lief ein Lint durch) |
-| Das Geheimnis erscheint in der `--diff`-Ausgabe | ein Datei-Modul zeigt den neuen Inhalt | `no_log: true`, oder `diff: false` nur für den Diff |
-| Eine spätere Task gibt ein Geheimnis aus, das die frühere verborgen hat | die registrierte Variable enthält den Wert weiter | nicht ausgeben; nicht registrieren, wenn es nicht nötig ist |
+| Das Geheimnis erscheint in der `--diff`-Ausgabe | ein Datei-Modul zeigt den neuen Inhalt, und ansible-core 2.21 oder älter maskiert ihn nicht | `no_log: true`, oder `diff: false` nur für den Diff |
+| Eine spätere Task gibt ein Geheimnis aus, das die frühere verborgen hat, oder eine kodierte Kopie davon | die registrierte Variable enthält den Wert weiter; die Maskierung trifft nur die exakte Zeichenkette | nicht ausgeben; nicht registrieren, wenn es nicht nötig ist |
+| `debug` gibt `$REDACTED$` statt des Werts aus, den du sehen willst | der Wert ist ein registriertes Geheimnis, seit 2.22 auf jeder Ausführlichkeitsstufe maskiert | ihn auf einem Wegwerf-Host aus einer Datei lesen |
+| Task-Namen und der Recap zeigen `$REDACTED$` mitten in Wörtern, eine geänderte Task zeigt `ok` | ein verschlüsselter Wert ist nur wenige Zeichen lang und wird überall maskiert, wo er vorkommt | nur lange Werte verschlüsseln, die nicht in gewöhnlichem Text vorkommen |
 | `invalid salt size supplied (20), expected at most 16` oder `invalid characters in salt` | der Salt verletzt die Regeln des Algorithmus | für SHA-512 höchstens 16 Zeichen aus `./0-9A-Za-z` |
 | `yescrypt is not in the list of supported passlib algorithms` | auf dem Control-Node ist passlib installiert, und der Filter bietet dann nur diese vier an | `sha512` benutzen oder einen Control-Node ohne passlib |
 | Jeder Host ist einmal `changed`, nachdem das Playbook auf eine andere Maschine gewandert ist | der andere Control-Node hasht denselben Salt anders | eine Änderung hinnehmen und den Control-Node einheitlich halten |
@@ -406,7 +437,9 @@ Starte sie mit `lab start 4.04`; `lab show 4.04` gibt ihr README aus.
    Es schützt die Datei im Repository: Wer den Chiffretext, aber nicht das Vault-Passwort hat,
    erfährt nichts. Der Klartext existiert während eines Plays im Speicher des Control-Nodes, wird an
    Module übergeben und kann von Task-Ergebnissen, `--diff`, `debug` und Fehlermeldungen
-   ausgegeben werden.
+   ausgegeben werden. Seit ansible-core 2.22 maskiert Ansible es dort als `$REDACTED$`, aber eine
+   kodierte oder veränderte Kopie und die Datei, die eine Task auf einen Host schreibt, zeigen es
+   weiterhin, und ein älterer Control-Node maskiert gar nichts.
 
    </details>
 
@@ -447,15 +480,17 @@ Starte sie mit `lab start 4.04`; `lab show 4.04` gibt ihr README aus.
 
    </details>
 
-5. Eine `copy`-Task schreibt ein Geheimnis in eine Datei. Zeigt `-v` es? Zeigt es `--diff`? Was
-   ändert `no_log: true`, und was kann es danach noch zeigen?
+5. Eine `copy`-Task schreibt ein Geheimnis in eine Datei. Zeigt `-v` es? Zeigt es `--diff`, mit
+   ansible-core 2.21 und mit 2.22? Was ändert `no_log: true`, und was kann es danach noch zeigen?
 
    <details><summary>Antwort</summary>
 
-   `copy` maskiert `content` im Ergebnis, `-v` zeigt es also nicht, aber `--diff` gibt den neuen
-   Inhalt aus. `no_log: true` unterdrückt den Diff und das Ergebnis dieser Task. Eine Variable, die
-   aus einer Task registriert wurde, die das Geheimnis gelesen hat, enthält es weiter, und ein
-   späteres `debug` kann es ausgeben.
+   `copy` maskiert `content` im Ergebnis, `-v` zeigt es also nicht. `--diff` gibt den neuen Inhalt
+   aus: bis 2.21 im Klartext, seit 2.22 als `$REDACTED$`. `no_log: true` unterdrückt den Diff und
+   das Ergebnis dieser Task. Eine Variable, die aus einer Task registriert wurde, die das Geheimnis
+   gelesen hat, enthält es weiter; ein späteres `debug` gibt es mit 2.21 aus und mit 2.22 als
+   `$REDACTED$`, aber eine Kopie, die ein Filter verändert hat, etwa `b64encode`, erscheint mit
+   beiden im Klartext.
 
    </details>
 
@@ -491,5 +526,6 @@ Starte sie mit `lab start 4.04`; `lab show 4.04` gibt ihr README aus.
 - [ansible-vault](https://docs.ansible.com/projects/ansible/latest/cli/ansible-vault.html) - jeder Unterbefehl und jede Option
 - [password_hash filter](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/password_hash_filter.html) - Algorithmen, `salt`, `rounds`
 - [Protecting sensitive data with no_log](https://docs.ansible.com/projects/ansible/latest/reference_appendices/logging.html#protecting-sensitive-data-with-no-log) - was das Schlüsselwort verbirgt und was nicht
+- [Ansible-core 2.22 Porting Guide: secret masking](https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.22.html#secret-masking) - welche Werte registriert werden, was maskiert wird und wo die Maskierung endet
 - [`crypt(5)`](https://man.archlinux.org/man/crypt.5) - die Hash-Formate und die Bedeutung von `$id$`, Salt und Rounds
-- [Glossar](../GLOSSARY.de.md) - Begriffe dieser Lektion: `no_log`, salt, Vault
+- [Glossar](../GLOSSARY.de.md) - Begriffe dieser Lektion: `no_log`, salt, secret masking, Vault

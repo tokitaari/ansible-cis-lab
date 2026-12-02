@@ -44,12 +44,14 @@ anderes Python kann das Backend aber wechseln, und dann meldet jeder Host einmal
 den neuen Hash-String. Das Passwort selbst bleibt gleich.
 
 #### no_log
-Das `user`-Modul maskiert `password` in seiner eigenen Ausgabe (`NOT_LOGGING_PASSWORD`).
-Gemessen mit ansible-core 2.21.6: weder `-v`, `-vvv`, `--diff` noch ein fehlschlagender Task
-druckten den Hash oder das Passwort. `no_log: true` bleibt trotzdem Pflicht. Andere Module
-geben aus, was man ihnen übergibt (L12 zeigt einen `copy`-Task, dessen `--diff`, und einen
-`debug`-Task, die ein Token drucken), und Callback-Plugins (AWX/AAP-Jobausgabe) speichern
-Task-Daten. Mit `no_log` zeigt Ansible `the output has been hidden`. Es versteckt auch
+Das `user`-Modul maskiert `password` in seiner eigenen Ausgabe (`NOT_LOGGING_PASSWORD`). Gemessen
+mit ansible-core 2.21.6 und 2.22.1: weder `-v`, `-vvv`, `--diff` noch ein fehlschlagender Task
+druckten den Hash oder das Passwort. Seit 2.22 gibt Ansible außerdem jeden Wert, den es aus einem
+Vault entschlüsselt, als `$REDACTED$` aus. `no_log: true` bleibt trotzdem Pflicht. Andere Module
+geben aus, was man ihnen übergibt, die Maskierung trifft nur die exakte Zeichenkette (L12 zeigt
+einen `debug`-Task, der eine `base64`-Kopie eines Tokens im Klartext druckt), ein Control-Node mit
+ansible-core 2.21 oder älter maskiert gar nichts, und Callback-Plugins (AWX/AAP-Jobausgabe)
+speichern Task-Daten. Mit `no_log` zeigt Ansible `the output has been hidden`. Es versteckt auch
 nützliche Fehlermeldungen - erst ergänzen, wenn der Task funktioniert.
 
 #### Feature-Erkennung: Das Passwort-Mindestalter ist weg

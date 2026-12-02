@@ -170,7 +170,9 @@ ansible opensuse -m ansible.builtin.setup -a 'filter=ansible_os_family'
 In playbooks, read facts from the dictionary `ansible_facts`, where the `ansible_` prefix is
 dropped: `ansible_facts['os_family']`. Ansible also injects the prefixed names as top-level
 variables (`ansible_os_family`) by default, but that is a setting (`inject_facts_as_vars`) that
-can be switched off; `ansible_facts[...]` always works. Facts make platform decisions:
+can be switched off; `ansible_facts[...]` always works. Since ansible-core 2.22 a play that reads
+such a top-level name prints a deprecation warning: the injection is no longer to be the default,
+and the warning names ansible-core 2.24 (measured). Facts make platform decisions:
 
 ```yaml
 - name: React to the OS family

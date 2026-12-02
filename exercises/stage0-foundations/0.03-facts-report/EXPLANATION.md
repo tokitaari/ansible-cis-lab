@@ -35,7 +35,7 @@ localhost` and `run_once: true` renders the template (measured with two hosts: t
 #### What a missing fact looks like
 A host that did not deliver facts is either `UNREACHABLE` (no SSH connection) or `FAILED` (for
 example Alpine without Python, see 0.02). In both cases it was in play 1 and its `ansible_facts`
-is an empty dict (measured with ansible-core 2.21.6). Reading `f.distribution` then stops play 2:
+is an empty dict (measured with ansible-core 2.22.1). Reading `f.distribution` then stops play 2:
 
 ```
 object of type 'dict' has no attribute 'distribution'

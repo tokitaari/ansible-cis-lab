@@ -44,10 +44,10 @@ Schnittstelle.
 | `meta/main.yml` | immer | Galaxy-Metadaten, Rollenabhängigkeiten |
 | `templates/`, `files/` | bei Bedarf | werden von `template` und `copy` per *Name* gefunden |
 
-`ansible-galaxy role init <name>` schreibt ein Grundgerüst: `README.md`, `defaults/`,
-`handlers/`, `meta/`, `tasks/`, `tests/` und `vars/` (geprüft mit ansible-core 2.21; ohne
-`templates/` und `files/`). Leere Dateien sind in Ordnung: Eine Rolle, deren `defaults/main.yml`
-leer ist, nur `---` enthält oder nur einen Kommentar, läuft trotzdem.
+`ansible-galaxy role init <name>` schreibt ein Grundgerüst: `README.md`, `defaults/`, `files/`,
+`handlers/`, `meta/`, `tasks/`, `templates/`, `tests/` und `vars/` (geprüft mit ansible-core 2.21.6
+und 2.22.1; `files/` und `templates/` bleiben leer). Leere Dateien sind in Ordnung: Eine Rolle,
+deren `defaults/main.yml` leer ist, nur `---` enthält oder nur einen Kommentar, läuft trotzdem.
 
 Die Beispiele dieser Lektion verwenden eine kleine Demo-Rolle, `demo_stamp`. Sie erzeugt eine
 Datei, deren Vorlage vom Host abhängt, und berichtet, was sie getan hat. Baue sie in einem

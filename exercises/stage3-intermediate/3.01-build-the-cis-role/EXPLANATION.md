@@ -44,7 +44,7 @@ Defaults are the interface (`cis_level`, the sshd values, the module list) and l
 other layer. The platform data (service names, shadow group and mode, `cron.allow` support) is
 loaded with `include_vars` + `first_found` (`<os_family>.yml`, then `default.yml`), and that layer
 behaves differently from a role's `vars/main.yml`. Measured with a small test role (ansible-core
-2.21.6):
+2.22.1):
 
 | Layer | Beats | Still set in the next play |
 |---|---|---|
