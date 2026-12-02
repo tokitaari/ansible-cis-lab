@@ -102,7 +102,8 @@ MINOR: new features or exercises, PATCH: fixes.
   2.22.1 print a warning on every command. `tools/run-solutions.sh` runs the new meta key
   `host_solve` on the host after the solve and after its rerun (result `FAIL (host)`; work
   directory `.lab/run-work`, image `ansible-cis-lab/ee:run-solutions`), `tools/static-check.sh`
-  accepts the key and lints `execution-environment.yml` with ansible-lint's schema. Measured on
+  accepts the key, lints `execution-environment.yml` with ansible-lint's schema and leaves `.lab/`
+  out of yamllint (the build context in `.lab/run-work` failed the `yaml` step). Measured on
   WSL2: build without cache 160 s, image 529 MB, the check ~15 s, `tools/run-solutions.sh 6.03`
   68-73 s, `stage6` 7m15s; the job `solo stage6` gets 35 min. Rebuild: *control*
 - Lesson L20 *Execution environments: the control node as a container image* (`lab lesson 20`):

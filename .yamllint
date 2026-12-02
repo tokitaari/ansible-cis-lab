@@ -9,6 +9,9 @@ rules:
   document-start: {present: true}
   braces: {max-spaces-inside: 1}
   octal-values: {forbid-implicit-octal: true, forbid-explicit-octal: true}
+# work/: the learner's files; .lab/: lab state and the work directory that
+# tools/run-solutions.sh uses for host steps (6.03 leaves a build context there)
 ignore: |
   /work/
+  /.lab/
   **/vault.yml
