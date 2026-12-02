@@ -68,3 +68,5 @@ Die Rollen laufen unverändert auf VMs: setze in deinem eigenen Inventar
 `lab_in_container: false`, und die geschützten Tasks (Module entladen, globale sysctls,
 auditd-Dienst) werden aktiv. Eine Vagrant/libvirt- oder Cloud-VM pro Distribution ist der
 natürliche nächste Schritt nach dem Lab.
+Lektion [L17](lessons/L17-what-containers-cannot-show.de.md) erklärt, was die vier oben als
+*nicht möglich* markierten Bereiche in den Targets melden und was sie auf einer VM brauchen.

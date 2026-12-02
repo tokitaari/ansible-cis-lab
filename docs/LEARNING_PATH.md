@@ -54,6 +54,7 @@ answers. L01 belongs to no single exercise: read it after L00. The [glossary](GL
 | [L14 - Production rollout: failure handling, preflight, batches and community roles](lessons/L14-production-rollout.md) | 5.02, 5.03 | ~35 min |
 | [L15 - System logging: journald, rsyslog and BusyBox syslogd](lessons/L15-system-logging.md) | 4.09 | ~25 min |
 | [L16 - Package signatures: apt, dnf, zypper, pacman and apk](lessons/L16-package-signatures.md) | 4.10 | ~25 min |
+| [L17 - What the containers cannot show: partitions, MAC, bootloader and time](lessons/L17-what-containers-cannot-show.md) | - | ~30 min |
 | [L18 - Testing roles: Molecule, testinfra and tests that can fail](lessons/L18-testing-roles.md) | 6.01 | ~20 min |
 | [L19 - Own plugins: filters and callbacks](lessons/L19-own-plugins.md) | 6.02 | ~25 min |
 | [L20 - Execution environments: the control node as a container image](lessons/L20-execution-environments.md) | 6.03 | ~20 min |

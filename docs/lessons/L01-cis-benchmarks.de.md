@@ -255,7 +255,9 @@ jedes Control gleich üben. Das Feld `container` jedes Katalogeintrags sagt, wie
 | `config` | Konfiguration schreiben; die Wirkung ist kernel- oder hostweit und wird nicht aktiviert | Kernel-Module, globale sysctls, auditd |
 | `no` | in Containern nicht nachstellbar - Theorie oder echte VM | Partitionen, MAC (SELinux/AppArmor), Bootloader |
 
-Details pro Control stehen in [den Container-Grenzen](../CONTAINER_LIMITS.de.md).
+Details pro Control stehen in [den Container-Grenzen](../CONTAINER_LIMITS.de.md). Lektion
+[L17](L17-what-containers-cannot-show.de.md) behandelt die `no`-Bereiche: was die Targets dort
+melden und was die Controls auf einer echten Maschine brauchen.
 
 ## Stolperfallen
 

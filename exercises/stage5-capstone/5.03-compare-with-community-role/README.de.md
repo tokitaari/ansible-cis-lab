@@ -54,3 +54,4 @@ Host kaputt? `./lab.sh reset <host>` auf dem Host stellt ihn wieder her.
 
 - Lass sie mit `--check --diff` gegen einen frisch zurückgesetzten Host laufen und zähle die beabsichtigten Änderungen. Vergleiche mit deinem eigenen Audit-Bericht aus 5.01.
 - Sieh dir die CI des Projekts an: welche Plattformen und Szenarien werden bei jeder Änderung getestet?
+- Gegenprobe mit OpenSCAP: Installiere auf rocky `openscap-scanner` und `scap-security-guide` und führe `oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 /usr/share/xml/scap/ssg/content/ssg-rl10-ds.xml` aus. Warum ist jede Regel `notapplicable` (L17), und was bräuchte eine Gegenprobe deiner 5.01-Rolle stattdessen?

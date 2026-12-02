@@ -16,7 +16,8 @@ italic placeholder. tools/static-check.sh lessons enforces the structure:
 - Exercises: exercise ids, sorted, comma-separated, or '-'; the same ids (and only those)
   appear in the table of the Exercises section, each linking to its exercise's README.md
 - CIS sections: ids from cis-catalogue/controls.yml, sorted, comma-separated, or '-'; list the sections
-  the lesson's exercises cover - other ids may be named in the text with a catalogue link
+  the lesson's exercises cover (a lesson without exercises: the sections it is about) - other ids
+  may be named in the text with a catalogue link
 - Reading time: '~N min' (DE '~N Min.'), aim for 15-30 minutes
 - Builds on: earlier lessons that exist (L00, L03), sorted, or '-'
 - exactly the eight '##' sections of this template, in this order, with these titles;

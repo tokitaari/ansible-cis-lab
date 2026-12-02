@@ -48,7 +48,7 @@ controls:
     level: 1
     container: "no"
     exercises: []
-    platforms: the LSM belongs to the host kernel; SELinux on EL/Fedora, AppArmor on Debian/Ubuntu/SUSE
+    platforms: the LSM belongs to the host kernel; SELinux on EL/Fedora and openSUSE Leap 16, AppArmor on Debian/Ubuntu (SUSE up to 15.6)
 
   - id: "1.4"
     section: 1 Initial setup / bootloader

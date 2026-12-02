@@ -247,7 +247,9 @@ practised the same way. The `container` field of each catalogue entry says how f
 | `config` | write the configuration; the effect is kernel- or host-wide and is not activated | kernel modules, global sysctls, auditd |
 | `no` | not reproducible in containers - theory or a real VM | partitions, MAC (SELinux/AppArmor), bootloader |
 
-See [container limits](../CONTAINER_LIMITS.md) for the details per control.
+See [container limits](../CONTAINER_LIMITS.md) for the details per control. Lesson
+[L17](L17-what-containers-cannot-show.md) covers the `no` areas: what the targets report there
+and what the controls need on a real machine.
 
 ## Pitfalls
 

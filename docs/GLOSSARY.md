@@ -87,6 +87,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **gate** - A check at the start of a rollout that refuses to go on without an explicit confirmation: a variable without default and an `assert`. ([L14](lessons/L14-production-rollout.md#preflight-and-gate-check-before-you-change))
 - **`gpgcheck`** - dnf, dnf5 and zypper option: check the signature of every package against the imported keys. It stands in `[main]` and in each repository section, and the repository value wins; dnf5 calls it `pkg_gpgcheck`. ([L16](lessons/L16-package-signatures.md#dnf-and-dnf5-gpgcheck-in-two-places))
 - **`group_vars` / `host_vars`** - Directories next to the inventory or the playbook; a file named like a group or host sets variables for it. ([L04](lessons/L04-platform-differences-as-data.md#where-variables-come-from))
+- **GRUB password** - A superuser and a PBKDF2 hash (`password_pbkdf2`, made with `grub-mkpasswd-pbkdf2`) that GRUB asks for before anyone edits the boot entries; with `--unrestricted` the entries still boot without it. ([L17](lessons/L17-what-containers-cannot-show.md#the-bootloader))
 
 ## H
 
@@ -121,9 +122,11 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **`listen` (handlers)** - Handler keyword: several handlers listen to one topic, a task notifies the topic, and the handlers run in the order of the `handlers:` section. ([L15](lessons/L15-system-logging.md#handlers-that-belong-together-listen))
 - **`login.defs`** - Defaults of the shadow tools for new accounts: password aging (`PASS_MAX_DAYS`, ...) and the hash method (`ENCRYPT_METHOD`). Existing accounts keep their values. ([L08](lessons/L08-accounts-and-pam.md#aging-hashing-and-where-defaults-come-from))
 - **loop** - `loop:` repeats a task for every item of a list; `item` is the current element. ([L04](lessons/L04-platform-differences-as-data.md#loops-over-data))
+- **LSM** - Linux Security Module: a security framework compiled into the kernel, such as SELinux or AppArmor; `/sys/kernel/security/lsm` lists the active ones. A container uses the host's. ([L17](lessons/L17-what-containers-cannot-show.md#mandatory-access-control-selinux-and-apparmor))
 
 ## M
 
+- **MAC** - Mandatory access control: rules set by a policy that no file owner can change, not even root - SELinux labels, AppArmor profiles. The opposite of the owner-set file permissions. ([L17](lessons/L17-what-containers-cannot-show.md#mandatory-access-control-selinux-and-apparmor))
 - **management channel** - The way you administer a host - SSH and sudo. A mistake there locks you out, so these changes need the most care. ([L03](lessons/L03-base-hardening.md#sudo-drop-ins-order-and-the-management-channel))
 - **mask (drop-in)** - A file in `/etc` with the name of a vendor drop-in replaces it; a symlink of that name to `/dev/null` removes it. `systemd-analyze cat-config` shows the result. ([L15](lessons/L15-system-logging.md#journald-files-drop-ins-and-the-value-in-effect))
 - **`max_fail_percentage`** - Play keyword: ends the run when more than this percentage of the hosts in the current batch has failed. ([L14](lessons/L14-production-rollout.md#failure-semantics-who-stops-when-something-fails))
@@ -131,6 +134,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **`modprobe.d`** - Configuration directories of `modprobe`. `install <module> /bin/false` stops a load by name; kmod reads the files in name order and uses the first `install` line it finds. ([L05](lessons/L05-kernel-modules-and-sysctl.md#kernel-modules-who-loads-them-and-what-modprobed-can-stop))
 - **module** - The unit of work: Ansible copies it to the target and runs it with Python (except `raw`), and it reports `ok`, `changed` or `failed`. ([L00](lessons/L00-lab-and-ansible-basics.md#how-a-module-runs))
 - **Molecule** - Test framework for roles: runs the test sequence of a scenario (converge, idempotence, verify ...) against test instances or hosts that exist. ([L18](lessons/L18-testing-roles.md#molecule-scenarios-and-sequences))
+- **mount options** - Flags the kernel applies to a whole mount: `nodev` ignores device files, `nosuid` ignores set-user-ID bits, `noexec` refuses to start programs. The options in effect are in `/proc/self/mounts`; `ansible_facts.mounts` leaves out `tmpfs` mounts. ([L17](lessons/L17-what-containers-cannot-show.md#partitions-and-mount-options))
 - **mutation testing** - Breaking what a test checks on purpose, to see the test fail. A test that stays green when its subject is broken tests nothing. ([L18](lessons/L18-testing-roles.md#expected-values-and-tests-that-can-fail))
 
 ## N
@@ -138,6 +142,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **namespaced parameter** - A sysctl key with one copy per namespace (most `net.*` keys): a container can set its own. A global key belongs to the host kernel and is shared. ([L05](lessons/L05-kernel-modules-and-sysctl.md#one-kernel-many-views-namespaced-and-global-parameters))
 - **nftables** - The Linux packet filter (`nft`): tables hold chains, chains hold rules. A file loaded with `nft -f` is applied as one transaction - all or nothing. ([L13](lessons/L13-host-firewall-nftables.md#who-writes-rules-tables-hooks-and-your-own-table))
 - **`no_log`** - Hides a task's arguments and result from the output. It does not stop a secret that a template writes into a file. ([L12](lessons/L12-secrets-with-ansible-vault.md#no_log-what-it-hides-and-what-it-does-not))
+- **NTS** - Network Time Security: authenticates the answers of a time server with TLS-derived keys, so a forged server cannot shift the clock. chrony supports it; Ubuntu enables it by default since 25.10. ([L17](lessons/L17-what-containers-cannot-show.md#time-synchronisation))
 
 ## P
 

@@ -48,3 +48,4 @@ Broken a host? `./lab.sh reset <host>` on the host restores it.
 - Compare the skeleton from `lab start` with `ansible-galaxy role init --init-path /tmp cis` - which parts does a CIS role really need?
 - Run only SSH: `ansible-playbook site.yml --tags ssh`. List everything: `--list-tags`, `--list-tasks`.
 - Make Alpine's Python bootstrap (0.02) a `pre_tasks` block in `site.yml` - why not inside the role?
+- Write a custom ansible-lint rule: a Python class (`AnsibleLintRule` with `matchtask`) in a directory of its own, loaded with `ansible-lint -r <dir> -R <role>` (`-R` keeps the default rules). Let it flag every task without tags - what does it find in your role, and why there?

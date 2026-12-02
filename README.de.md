@@ -17,7 +17,7 @@ Multi-Distro-Rolle mit Audit-Modus, Ausnahmen und gestaffeltem Rollout.
 |---|---|
 | **Targets** | Debian 13, Ubuntu 26.04, Rocky 10, AlmaLinux 10, Fedora 44, openSUSE Leap 16, Arch (rolling), Alpine 3.24 |
 | **Aufgaben** | 36 in 7 Stufen, ~35 h, jeweils mit Ziel, Hintergrund, Anforderungen, 3 gestaffelten Hinweisen, Bonus, Musterlösung, Erklärung, automatischem Check |
-| **Lektionen** | 20 Lektionen zum Selbststudium (L00-L16, L18-L20, ~9 h Lesezeit) - Konzepte vor den Aufgaben, Plattformunterschiede, Stolperfallen, Selbstkontrolle: `lab lesson`; ein [Glossar](docs/GLOSSARY.de.md) der Begriffe (`lab docs glossary`) |
+| **Lektionen** | 21 Lektionen zum Selbststudium (L00-L20, ~10 h Lesezeit) - Konzepte vor den Aufgaben, Plattformunterschiede, Stolperfallen, Selbstkontrolle: `lab lesson`; ein [Glossar](docs/GLOSSARY.de.md) der Begriffe (`lab docs glossary`) |
 | **Sprachen** | Englisch (Standard) und Deutsch: `lab lang de` |
 | **CIS** | Profil Level 1 Server (+ ausgewählte Level 2); eigener Kontrollkatalog in [`cis-catalogue/controls.yml`](cis-catalogue/controls.yml); PDFs: siehe [`cis-catalogue/README.de.md`](cis-catalogue/README.de.md) |
 
@@ -134,7 +134,7 @@ targets/              ein Dockerfile pro Distribution + gemeinsamer Bootstrap (p
 ansible/              ansible.cfg, Inventar (nach OS-Familie gruppiert), gemeinsame Rollen
 exercises/            stage*/<id>-<slug>/ README, HINTS, EXPLANATION (EN+DE), solution/, Check
 cis-catalogue/        Kontrollkatalog + Ablage für deine CIS-PDFs
-docs/                 Lernpfad, lessons/ (L00-L16, L18-L20), Glossar, Container-Grenzen, Fehlerbehebung
+docs/                 Lernpfad, lessons/ (L00-L20), Glossar, Container-Grenzen, Fehlerbehebung
 tools/                Prüfskripte für Maintainer: Release-Hygiene, statisches Qualitäts-Gate,
                       Laufzeittest der Musterlösungen (alle drei in CI)
 work/                 DEINE Lösungen (eingehängt nach /lab/work)

@@ -51,3 +51,4 @@ Broken a host? `./lab.sh reset <host>` on the host restores it.
 - Debian ships its own `dailyaidecheck.timer`. Would you use it instead? What would you have to verify?
 - Exclude volatile paths (`/var/log`, `/var/cache`). Debian's `aide.conf` reads drop-ins from `/etc/aide/aide.conf.d`, while `/etc/aide.conf` of the RedHat family has no include line. What do you do there, and which file names does the Debian directory accept?
 - What happens to the AIDE baseline after every patch run? How do you integrate `aide --update` into your patching playbook?
+- Sandbox `cis-aidecheck.service`: add `ProtectSystem=strict` (with `ReadWritePaths=` for what AIDE writes), `PrivateTmp=yes` and `NoNewPrivileges=yes`, and compare `systemd-analyze security cis-aidecheck.service` before and after. Which settings does `aide --check` survive, and which make it fail?

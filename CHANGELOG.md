@@ -111,8 +111,29 @@ MINOR: new features or exercises, PATCH: fixes.
   the four build stages and the dependencies of collections, building and running in the lab, the
   user and group 0, pins of indirect dependencies, ansible-navigator and AWX. Glossary:
   ansible-builder, ansible-navigator, bindep, build context, execution environment. Rebuild: *none*
+- Lesson L17 *What the containers cannot show: partitions, MAC, bootloader and time* (`lab lesson
+  17`, no exercise, CIS 1.1.2, 1.3, 1.4, 2.3): why a target reports the host's kernel, boot
+  options, security modules and clock; mount options from `/proc/self/mounts` (the facts leave out
+  every `tmpfs` and the container root) and the states of `ansible.posix.mount` with a scratch
+  `fstab`; SELinux and AppArmor and what their two facts really test; the parts of a GRUB
+  password; one time daemon, `CAP_SYS_TIME` and NTS; an explicit switch or detection from the
+  facts, and a control reported as not applicable with its reason. Measured on the eight targets
+  (WSL2, ansible-core 2.22.1, ansible.posix 2.2.2): no CIS path is in `ansible_facts.mounts`;
+  `/tmp` is a `tmpfs` without `noexec` on debian, ubuntu, fedora, opensuse and arch; `--check`
+  of `ansible.posix.mount` creates the named `fstab`, empty; the SELinux fact needs the shared
+  library `libselinux.so.1` (arch, alpine: `Missing selinux Python library`); the timesyncd unit
+  skips itself (`ConditionVirtualization=!container`); OpenSCAP's CIS Level 1 profile returns
+  `notapplicable` for all 324 rules on rocky. Glossary: GRUB password, LSM, MAC, mount options,
+  NTS. Rebuild: *none*
 
 ### Changed
+- Bonus items without a check: a custom ansible-lint rule (3.01, `ansible-lint -r <dir> -R`),
+  systemd sandboxing of `cis-aidecheck.service` compared with `systemd-analyze security` (4.08),
+  drift detection from two compliance reports (5.01), and a cross-check with OpenSCAP on rocky
+  (5.03). Catalogue 1.3: openSUSE Leap 16 uses SELinux, AppArmor only up to 15.6. LEARNING_PATH
+  (lesson table), README (21 lessons, L00-L20, ~10 h), L01 and `docs/CONTAINER_LIMITS.md` link
+  to L17; the lesson template says which CIS sections a lesson without exercises lists.
+  Rebuild: *none*
 - `control/requirements.txt` adds `ansible-builder==3.2.0` (6.03) and pins `cryptography==50.0.2`:
   with 51.0.0, which a rebuild of the control node would install, every command of ansible-core
   2.22.1 prints `CryptographyDeprecationWarning: DSA is deprecated` (measured). Rebuild: *control*

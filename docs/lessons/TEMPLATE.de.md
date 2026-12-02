@@ -16,7 +16,8 @@ Platzhalter ersetzen. tools/static-check.sh lessons prüft die Struktur:
 - Übungen: Übungs-IDs, sortiert, kommagetrennt, oder '-'; genau diese IDs stehen auch in der
   Tabelle des Abschnitts Übungen, jede mit Link auf die README.de.md ihrer Übung
 - CIS-Abschnitte: IDs aus cis-catalogue/controls.yml, sortiert, kommagetrennt, oder '-'; die Abschnitte,
-  die die Übungen der Lektion abdecken - weitere IDs dürfen im Text mit Katalog-Link vorkommen
+  die die Übungen der Lektion abdecken (eine Lektion ohne Übungen: die Abschnitte, um die es geht) -
+  weitere IDs dürfen im Text mit Katalog-Link vorkommen
 - Lesezeit: '~N Min.' (EN '~N min'), Ziel 15-30 Minuten
 - Baut auf: frühere, vorhandene Lektionen (L00, L03), sortiert, oder '-'
 - genau die acht '##'-Abschnitte dieser Vorlage, in dieser Reihenfolge, mit diesen Titeln;

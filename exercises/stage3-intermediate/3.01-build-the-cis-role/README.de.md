@@ -48,3 +48,4 @@ Host kaputt? `./lab.sh reset <host>` auf dem Host stellt ihn wieder her.
 - Vergleiche das Gerüst aus `lab start` mit `ansible-galaxy role init --init-path /tmp cis` - welche Teile braucht eine CIS-Rolle wirklich?
 - Nur SSH ausführen: `ansible-playbook site.yml --tags ssh`. Alles auflisten: `--list-tags`, `--list-tasks`.
 - Mach den Python-Bootstrap für Alpine (0.02) zu einem `pre_tasks`-Block in `site.yml` - warum nicht in der Rolle?
+- Schreibe eine eigene ansible-lint-Regel: eine Python-Klasse (`AnsibleLintRule` mit `matchtask`) in einem eigenen Verzeichnis, geladen mit `ansible-lint -r <verzeichnis> -R <rolle>` (`-R` behält die Standardregeln). Lass sie jeden Task ohne Tags melden - was findet sie in deiner Rolle, und warum gerade dort?

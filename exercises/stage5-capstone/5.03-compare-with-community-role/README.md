@@ -53,3 +53,4 @@ Broken a host? `./lab.sh reset <host>` on the host restores it.
 
 - Run it in `--check --diff` against one freshly reset host and count the would-be changes. Compare with your own audit report from 5.01.
 - Look at the project's CI: which platforms and scenarios are tested on every change?
+- Cross-check with OpenSCAP: on rocky, install `openscap-scanner` and `scap-security-guide` and run `oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_cis_server_l1 /usr/share/xml/scap/ssg/content/ssg-rl10-ds.xml`. Why is every rule `notapplicable` (L17), and what would a cross-check of your 5.01 role need instead?
