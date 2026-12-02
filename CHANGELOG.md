@@ -12,6 +12,10 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.7.0] - 2026-12-02
+
 ### Added
 - Exercise 4.09 *System logging: one logger per host, chosen by data* (CIS 6.2, Level 1, all
   eight targets, needs 0.02): the logger comes from a dict keyed by `os_family` - journald only
@@ -197,6 +201,10 @@ MINOR: new features or exercises, PATCH: fixes.
   even `rsyslogd -N1` because it could not drop its capabilities (`capng_apply=-4`);
   `libcapng.default="off"` stopped the abort but not the exit code 1. Documented in
   `docs/CONTAINER_LIMITS.md`. Rebuild: *targets*
+
+Rebuild: *control* and *targets* (`ansible` 15.0.0 with `ansible-core` 2.22.1, `ansible-lint`
+26.11.1, `molecule`, `pytest-testinfra`, `ansible-builder`, `cryptography` 50.0.2; planted
+legacy repository and rsyslog drop-in in the target images)
 
 ## [1.6.0] - 2026-11-16
 
@@ -973,7 +981,8 @@ Rebuild: *targets*
 - Own CIS control catalogue `cis/controls.yml`, docs (learning path, container limits,
   troubleshooting).
 
-[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.3.3...v1.4.0
