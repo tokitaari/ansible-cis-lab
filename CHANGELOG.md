@@ -12,6 +12,10 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.7.1] - 2026-12-02
+
 ### Fixed
 - Rootless Podman ([#63](https://github.com/tokitaari/ansible-cis-lab/issues/63)): the
   container's UIDs landed in the subordinate range, so `learner` could not write `./work` and
@@ -33,6 +37,10 @@ MINOR: new features or exercises, PATCH: fixes.
   Podman, targets); `docs/TROUBLESHOOTING(.de).md`: row for `Permission denied` on
   `.lab/progress` and work files owned by a subordinate UID, with a workaround for rootless
   Docker. Rebuild: *none*
+
+Rebuild: *control* (the entrypoint and the `lab` CLI of the control image; `lab.sh`, `lab.ps1`,
+`compose.podman.yaml` and the docs arrive with the `git pull`; on rootless Podman recreate with
+`./lab.sh down && ./lab.sh up`)
 
 ## [1.7.0] - 2026-12-02
 
@@ -1001,7 +1009,8 @@ Rebuild: *targets*
 - Own CIS control catalogue `cis/controls.yml`, docs (learning path, container limits,
   troubleshooting).
 
-[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.4.0...v1.5.0
