@@ -485,9 +485,9 @@ Starte eine Übung mit `lab start <id>`; `lab show <id>` gibt ihre README aus.
 - [Linux Security Modules](https://docs.kernel.org/admin-guide/LSM/index.html) - wie der Kernel seine Sicherheitsmodule stapelt
 - [Debian 13 Release Notes: `/tmp` in einem tmpfs](https://www.debian.org/releases/trixie/release-notes/issues.en.html#the-temporary-files-directory-tmp-is-now-stored-in-a-tmpfs) - der neue Standard und seine Folgen
 - [openSUSE Leap 16.0 Release Notes](https://doc.opensuse.org/release-notes/x86_64/openSUSE/Leap/16.0/html/release-notes-leap-160/) - SELinux als Standard-LSM
-- [GRUB-Handbuch: Authentifizierung und Autorisierung](https://www.gnu.org/software/grub/manual/grub/html_node/Authentication-and-authorisation.html) - Superuser, `password_pbkdf2`, `--unrestricted`
+- [GRUB-Handbuch: Authentifizierung und Autorisierung](https://www.gnu.org/software/grub/manual/grub/html_node/Authentication-and-authorization.html) - Superuser, `password_pbkdf2`, `--unrestricted`
 - [RHEL: GRUB mit einem Passwort schützen](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/managing_monitoring_and_updating_the_kernel/assembly_protecting-grub-with-a-password_managing-monitoring-and-updating-the-kernel) - `grub2-setpassword` und `user.cfg`
-- [Ubuntu: über Zeitsynchronisation](https://documentation.ubuntu.com/server/explanation/networking/about-time-synchronisation/) - chrony und NTS seit 25.10
+- [Ubuntu: über Zeitsynchronisation](https://ubuntu.com/server/docs/explanation/networking/about-time-synchronisation/) - chrony und NTS seit 25.10
 - [chrony-Dokumentation](https://chrony-project.org/documentation.html) - `chrony.conf`, `pool`, `server`, NTS
 - [ComplianceAsCode: die Plattform `machine`](https://github.com/ComplianceAsCode/content/blob/master/shared/applicability/machine.yml) - die Container-Prüfung des SCAP Security Guide
 - [Glossar](../GLOSSARY.de.md) - Begriffe dieser Lektion: GRUB password, LSM, MAC, mount options, NTS
