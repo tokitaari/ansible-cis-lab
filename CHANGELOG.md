@@ -12,7 +12,11 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- `tools/podman-feedback.sh`: host script that collects what is needed to verify the rootless
+  Podman setup (compose frontend, `keep-id` in the container, `COMPOSE_FILE` handling, the eight
+  targets, the learner flow with `lab check 0.02`, bind mount under SELinux); linked from the
+  Podman section of `INSTALL.md` / `INSTALL.de.md`. Rebuild: *none*
 
 ## [1.7.1] - 2026-12-02
 

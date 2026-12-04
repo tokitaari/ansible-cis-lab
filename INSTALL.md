@@ -357,7 +357,9 @@ Not tested by the maintainer; written from the Podman documentation and the repo
   with Docker: `sudo env LAB_UID=$(id -u) LAB_GID=$(id -g) ./lab.sh up`.
 - **Targets.** With rootless Podman the `privileged` targets only get the rights of your user
   namespace, and systemd in a container needs cgroup v2 with delegated controllers. Untested -
-  reports are welcome.
+  reports are welcome: `bash tools/podman-feedback.sh 2>&1 | tee ~/podman-feedback.txt` on the
+  host collects what is needed (it starts the lab and solves 0.02; the output holds your user
+  name and UID).
 
 ### Linux details
 
