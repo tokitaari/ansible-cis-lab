@@ -359,7 +359,9 @@ Vom Maintainer nicht getestet; nach der Podman-Dokumentation und der Meldung in
   wie bei Docker deine eigenen IDs mit: `sudo env LAB_UID=$(id -u) LAB_GID=$(id -g) ./lab.sh up`.
 - **Targets.** Mit rootless Podman bekommen die `privileged`-Targets nur die Rechte deines
   User-Namespace, und systemd im Container braucht cgroup v2 mit delegierten Controllern.
-  Ungetestet - Rückmeldungen sind willkommen.
+  Ungetestet - Rückmeldungen sind willkommen: `bash tools/podman-feedback.sh 2>&1 | tee
+  ~/podman-feedback.txt` auf dem Host sammelt, was nötig ist (es startet das Lab und löst 0.02; die
+  Ausgabe enthält deinen Benutzernamen und die UID).
 
 ### Linux-Details
 
