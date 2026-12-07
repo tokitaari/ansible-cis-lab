@@ -12,6 +12,14 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
+### Fixed
+- Exercise 5.01 reference solution: control 5.4.2 drops skipped results (`rejectattr('skipped',
+  'defined')`) before it copies the loop results into `cis_control_results`, so a run on a clean
+  host no longer prints the ansible-core 2.22 deprecation warning about `skipped_reason` (every
+  5.01/5.02 run of `tools/run-solutions.sh all` showed it). The earlier hint that a `when` on the
+  loop tasks avoids it was wrong: the warning appears once per run and a `when` still produces
+  the key. `check.sh`, hints and findings are unchanged; the 5.01 explanation says so. Rebuild: *none*
+
 ### Added
 - `tools/podman-feedback.sh`: host script that collects what is needed to verify the rootless
   Podman setup (compose frontend, `keep-id` in the container, `COMPOSE_FILE` handling, the eight
