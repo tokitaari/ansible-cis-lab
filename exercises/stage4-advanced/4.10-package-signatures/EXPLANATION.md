@@ -14,8 +14,9 @@ what the manager itself reports:
 - **dnf, dnf5:** a few lines of Python ask the dnf API (dnf4) or libdnf5 for the values in effect:
   `gpgcheck` of the main section and, for every repository, its `gpgcheck` and whether it names a
   `gpgkey`. All must be on.
-- **dnf, dnf5, zypper:** a `gpgcheck=1` line (also `yes`, `true`, `on`) in `dnf.conf` or
-  `zypp.conf`.
+- **dnf, dnf5:** a `gpgcheck=1` line (also `yes`, `true`, `on`) in `dnf.conf`.
+- **zypper:** the last `gpgcheck` in `[main]` of `/etc/zypp/zypp.conf` and then
+  `/etc/zypp/zypp.conf.d/*.conf` is on.
 - **zypper:** `zypper --xmlout lr` lists every repository with `gpgcheck="1"`,
   `repo_gpgcheck="1"` and a non-empty `gpgkey`.
 - **pacman:** for every repository its own `SigLevel` from `pacman-conf -r`, or the global one
@@ -82,7 +83,7 @@ missing file and satisfies `ansible-lint`'s `risky-file-permissions`.
 | `apt` | debian, ubuntu | `lab-legacy.list` with `[trusted=yes]` | removes it, `apt-get update` | debian apt 3.0.4 verifies with `sqv`, ubuntu apt 3.2.1 with `gpgv`; 9 / 2 archive keys in `trusted.gpg.d` |
 | `dnf` | rocky, alma | disabled `lab-legacy` repo, `gpgcheck=0`, no key | removes it, `dnf makecache` | dnf 4.20; `skip_if_unavailable=False` |
 | `dnf5` | fedora | the same; no `gpgcheck` line in `dnf.conf` | `gpgcheck=1` in `[main]`, removes the repo, refresh | dnf5 5.4.6, rpm 6.0; `skip_if_unavailable = 1` |
-| `zypper` | opensuse | the same in `/etc/zypp/repos.d/` | `gpgcheck=1` in `zypp.conf`, removes the repo, `zypper ref` | the vendor repositories come from the service `openSUSE` |
+| `zypper` | opensuse | the same in `/etc/zypp/repos.d/` | `gpgcheck=1` in `zypp.conf.d/60-cis.conf`, removes the repo, `zypper ref` | the vendor repositories come from the service `openSUSE` |
 | `pacman` | arch | `[lab-legacy]` with `SigLevel = Optional TrustAll` | removes the section | `SigLevel = Required DatabaseOptional` |
 | `apk` | alpine | legacy repository line, `allow-untrusted` in `/etc/apk/config` | removes both lines, `apk update` | apk-tools 3.0.9 |
 
@@ -99,6 +100,7 @@ but the CIS audit reads every repository file, enabled or not.
 | `gpgcheck=0` in `[main]`, every repository still checks | the repository value wins | check and set both levels |
 | `find` with `contains: signed-by=` finds nothing | `re.match` from the line start | `.*signed-by=` |
 | zypper `pkg_gpgcheck="0"` after a refresh | unset, it follows the metadata signature | require `gpgcheck` + `repo_gpgcheck` |
+| vendor settings of zypper stop applying after you wrote `/etc/zypp/zypp.conf` | a file in `/etc` replaces the vendor file of the same name in `/usr/etc` (`zypp.conf(5)`) | a drop-in in `/etc/zypp/zypp.conf.d/` |
 | `pacman-conf -r core SigLevel` is empty | it prints only the section's own value | fall back to `pacman-conf SigLevel` |
 | `apk update` exits 0 with `UNTRUSTED signature` | apk drops the repository and goes on | grep the output, not only the exit code |
 | An enabled repository without metadata: `dnf makecache` rc 1 on rocky, rc 0 on fedora | `skip_if_unavailable` False (el10) / 1 (fedora) | do not rely on errors; read the configuration |

@@ -8,7 +8,7 @@ Erst ansehen, nur lesend: `ansible targets -m ansible.builtin.setup -a 'gather_s
 
 - "Hat keinen Schlüssel" ist eine Eigenschaft einer Datei, die du finden kannst: `ansible.builtin.find` mit `contains:` listet die Dateien, die einen Schlüssel nennen, und `| difference(...)` aller Dateien minus dieser lässt die ohne übrig. `contains:` wird ab dem Anfang jeder Zeile verglichen (`re.match`): Beginne ein Muster, das mitten in einer Zeile stehen kann, mit `.*`, und nimm `(?i)` für `Signed-By` / `signed-by`.
 - `gpgcheck=0` in den Repository-Dateien zu korrigieren reicht nicht: Ein Repository ohne `gpgkey` kann nichts prüfen, und die README verlangt, es zu entfernen. In den Repository-Dateien, die einen Schlüssel haben, wird `gpgcheck` trotzdem eingeschaltet.
-- `[main]` bekommt die Zeile mit `community.general.ini_file` (`no_extra_spaces: true` behält den Stil von `dnf.conf`). fedora hat gar keine Zeile - der Standardwert ist an, aber das Audit liest die Datei.
+- `[main]` bekommt die Zeile mit `community.general.ini_file` (`no_extra_spaces: true` behält den Stil von `dnf.conf`). fedora hat gar keine Zeile - der Standardwert ist an, aber das Audit liest die Datei. Auf opensuse nimm lieber ein Drop-in in `/etc/zypp/zypp.conf.d/`: eine eigene `/etc/zypp/zypp.conf` ersetzt die Herstellerdatei.
 - pacman: `pacman-conf --repo-list` nennt die Repositories, `pacman-conf -r <repo> SigLevel` gibt nur aus, was ein Repository selbst setzt (leer = global). `community.general.ini_file` mit nur `section:` und `state: absent` entfernt einen ganzen Abschnitt.
 - apk: `ansible.builtin.lineinfile` mit `state: absent` entfernt eine Zeile per `regexp:`; ein negativer Lookahead wie `^(?!#)(?!https://)\S` trifft eine Zeile, die weder Kommentar noch https-URL ist.
 

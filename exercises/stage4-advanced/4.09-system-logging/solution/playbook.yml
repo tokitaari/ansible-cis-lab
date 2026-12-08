@@ -29,6 +29,12 @@
       changed_when: true
       listen: journald config changed
 
+    # on rocky and alma the flush left the new journal file root:root
+    - name: Give the persistent journal its owner and mode
+      ansible.builtin.command: systemd-tmpfiles --create --prefix /var/log/journal
+      changed_when: true
+      listen: journald config changed
+
     - name: Restart rsyslog
       ansible.builtin.service:
         name: rsyslog

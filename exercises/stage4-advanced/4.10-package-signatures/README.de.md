@@ -26,7 +26,7 @@ Paketmanager versteckt die Umgehung an einer anderen Stelle:
 | `apt` | debian, ubuntu | `apt.conf.d` (`Acquire::AllowInsecureRepositories` ...), `trusted=yes` einer Quelle | `Signed-By` der Quelle |
 | `dnf` | rocky, alma | `gpgcheck` in `[main]` von `dnf.conf` und je Repository | `gpgkey=` des Repositorys |
 | `dnf5` | fedora | dieselben Schlüssel (`gpgcheck` ist ein Alias von `pkg_gpgcheck`) | `gpgkey=` |
-| `zypper` | opensuse | `gpgcheck` in `[main]` von `zypp.conf` und je Repository | `gpgkey=` |
+| `zypper` | opensuse | `gpgcheck` in `[main]` von `zypp.conf` oder einem Drop-in in `zypp.conf.d/` und je Repository | `gpgkey=` |
 | `pacman` | arch | `SigLevel` in `[options]` und je Repository-Abschnitt | der pacman-Schlüsselbund (einer für alle) |
 | `apk` | alpine | `/etc/apk/config` (`allow-untrusted`) | die Schlüssel in `/etc/apk/keys` (ein Satz für alle) |
 
@@ -38,7 +38,7 @@ Targets an, bevor du etwas schreibst.
 
 - [ ] Die Daten je Manager kommen aus einem Dict mit `ansible_facts.pkg_mgr` als Schlüssel. Das Play bricht mit einer klaren Meldung ab auf einem Host, dessen Wert keiner der sechs oben ist.
 - [ ] apt: Kein globaler Schalter erlaubt unsignierte oder unsichere Repositories (`apt-config dump` zeigt keinen auf true), und jeder Quelleneintrag - einzeilig oder deb822 - nennt mit `Signed-By` seinen eigenen Schlüssel und hat keine Option `trusted`/`allow-insecure`.
-- [ ] dnf, dnf5, zypper: `gpgcheck=1` steht im Hauptabschnitt von `dnf.conf` bzw. `zypp.conf`, und jedes eingerichtete Repository, aktiviert oder nicht, prüft wirksam die Paketsignaturen und nennt einen `gpgkey`. zypper: Auch die Metadatenprüfung (`repo_gpgcheck`) ist an.
+- [ ] dnf, dnf5, zypper: `gpgcheck=1` steht im Hauptabschnitt von `dnf.conf` (zypper: von `zypp.conf` oder einem Drop-in in `/etc/zypp/zypp.conf.d/`), und jedes eingerichtete Repository, aktiviert oder nicht, prüft wirksam die Paketsignaturen und nennt einen `gpgkey`. zypper: Auch die Metadatenprüfung (`repo_gpgcheck`) ist an.
 - [ ] pacman: Jedes Repository verlangt wirksam eine vertrauenswürdige Paketsignatur (sein eigenes `SigLevel` oder das globale, wenn es keines setzt).
 - [ ] apk: kein `allow-untrusted` in den globalen Optionen, und jedes Repository ist eine `https://`-URL.
 - [ ] Ein Repository, das sich nicht prüfen lässt - es hat keinen Schlüssel -, wird entfernt und nicht "repariert", indem du seine Prüfung einschaltest. Nach deinem Play gelingt eine Aktualisierung der Metadaten ohne Signaturwarnung (apt, dnf, zypper, apk). Zweiter Lauf: `changed=0`.

@@ -17,6 +17,14 @@ MINOR: new features or exercises, PATCH: fixes.
   on macOS too (`ls -ldn` instead of the GNU-only `stat -c`). Rebuild: *none*
 - Glossary: entry `pause (lab)`. 3.04 explanation: pitfall row for the dry-run guard of the
   `auditd.conf` task. Rebuild: *none*
+- Exercise 4.10: the reference solution writes zypper's `gpgcheck=1` into the drop-in
+  `/etc/zypp/zypp.conf.d/60-cis.conf` instead of `/etc/zypp/zypp.conf`, which would replace the
+  vendor file. The check reads both places (the last value in `[main]` wins), so earlier
+  solutions still pass; README, hint, explanation and L16 name the drop-in. A target solved
+  before keeps its `zypp.conf` (`./lab.sh reset opensuse` removes it). Rebuild: *none*
+- Exercise 4.09: the reference solution runs `systemd-tmpfiles --create --prefix
+  /var/log/journal` after the flush, so the journal of rocky and alma gets the group
+  `systemd-journal` instead of `root`. Rebuild: *none*
 - Exercise 5.01 reference solution: control 5.4.2 drops skipped results (`rejectattr('skipped',
   'defined')`) before it copies the loop results into `cis_control_results`, so a run on a clean
   host no longer prints the ansible-core 2.22 deprecation warning about `skipped_reason` (every
