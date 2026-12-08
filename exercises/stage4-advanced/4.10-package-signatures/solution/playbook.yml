@@ -16,7 +16,8 @@
         repo_dir: /etc/yum.repos.d
         refresh: [dnf, -y, makecache]
       zypper:
-        main_conf: /etc/zypp/zypp.conf
+        # a drop-in: /etc/zypp/zypp.conf is a file of the libzypp package
+        main_conf: /etc/zypp/zypp.conf.d/60-cis.conf
         repo_dir: /etc/zypp/repos.d
         refresh: [zypper, -n, refresh]
       pacman:
@@ -77,6 +78,15 @@
     - name: Dnf, dnf5 and zypper
       when: cis_pkg_mgr in ['dnf', 'dnf5', 'zypper']
       block:
+        - name: Drop-in directory of zypper
+          ansible.builtin.file:
+            path: "{{ cis_sig.main_conf | dirname }}"
+            state: directory
+            owner: root
+            group: root
+            mode: "0755"
+          when: cis_pkg_mgr == 'zypper'
+
         - name: Main switch, written down (the CIS audit reads the file)
           community.general.ini_file:
             path: "{{ cis_sig.main_conf }}"

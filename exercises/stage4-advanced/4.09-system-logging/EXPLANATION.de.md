@@ -57,8 +57,9 @@ hängt also nicht vom Namen ab. Auf opensuse heißt die Herstellerdatei `20-defa
 haben: journald meldete "Runtime Journal (/run/log/journal/...)". Erst `journalctl --flush` ließ
 es das Verzeichnis anlegen und umschalten ("System Journal (/var/log/journal/...)"); danach
 existiert die Flag-Datei `/run/systemd/journal/flushed`, und ein späterer Neustart schreibt sofort
-nach `/var`. Die Lösung hat deshalb zwei Handler mit `listen: journald config changed`: Neustart,
-dann Flush, in der Reihenfolge des Abschnitts `handlers:`.
+nach `/var`. Die Lösung hat deshalb Handler mit `listen: journald config changed`: Neustart,
+dann Flush, dann `systemd-tmpfiles` (Besitzer und Modus, siehe Hinweise je Familie), in der
+Reihenfolge des Abschnitts `handlers:`.
 
 #### Eine Prüfung der ganzen Konfiguration vor dem Neustart
 `rsyslogd -N1 -f <drop-in>` endet für ein *gültiges* Drop-in mit 1 ("no active actions
@@ -90,9 +91,10 @@ Dateien auf 0600 hält.
 
 Nach der Lösung meldete journald "max 200M" auf den gemessenen Hosts (debian, ubuntu, fedora,
 opensuse, arch). Auf rocky und alma legte der Flush die Journal-Datei mit 0640 `root:root` an, die
-anderen Hosts haben `root:systemd-journal`; `systemd-journald.service(8)` empfiehlt
-`systemd-tmpfiles --create --prefix /var/log/journal`, um einem neuen Verzeichnis den richtigen
-Besitzer und Modus zu geben.
+anderen Hosts haben `root:systemd-journal`. Die Lösung führt deshalb nach dem Flush
+`systemd-tmpfiles --create --prefix /var/log/journal` aus, wie es `systemd-journald.service(8)`
+empfiehlt; das gibt dem Journal-Verzeichnis und `system.journal` die Gruppe `systemd-journal`. Der
+Check prüft das nicht.
 
 ### Stolperfallen und gemessene Fakten
 

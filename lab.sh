@@ -73,7 +73,8 @@ check_owner() {
   [[ ${#bad[@]} -eq 0 ]] && return 0
   echo
   echo "WARNING: ./work or ./.lab is not writable for: ${bad[*]}"
-  echo "         owners on the host: $(stat -c '%n %u:%g' work .lab 2>/dev/null | paste -sd' ')"
+  # ls -ldn, not stat -c: the BSD stat of macOS has no -c
+  echo "         owners on the host: $(ls -ldn work .lab 2>/dev/null | awk '{printf "%s %s:%s  ", $NF, $3, $4}')"
   echo "         progress or work files will not be saved - see docs/TROUBLESHOOTING.md"
   echo "         (rootless Podman: INSTALL.md, section Podman)"
 }

@@ -270,7 +270,7 @@ Build -, deshalb verlangen die Benchmarks die Prüfung ohne Ausnahmen.
 |---|---|---|---|---|---|---|
 | Debian | debian, ubuntu | `apt` | `Acquire::Allow...`, `APT::Get::AllowUnauthenticated` in `apt.conf.d` | `trusted=yes`, `allow-insecure=yes` | Datei aus `Signed-By`; sonst `trusted.gpg.d` (9 / 2 Schlüssel) | `apt-config dump`; die Quellen |
 | RedHat | rocky, alma / fedora | `dnf` / `dnf5` | `gpgcheck` in `[main]` (fedora: keine Zeile, standardmäßig an) | `gpgcheck=` je Repository | `gpgkey=`, rpm-Datenbank (importiert) | dnf-Python-API / `dnf5 --dump-*-config` |
-| Suse | opensuse | `zypper` | `gpgcheck` in `[main]` von `zypp.conf` (nicht gesetzt) | `gpgcheck=` je Repository (nicht gesetzt) | `gpgkey=`, rpm-Datenbank (6 Schlüssel) | `zypper --xmlout lr` |
+| Suse | opensuse | `zypper` | `gpgcheck` in `[main]` von `zypp.conf` oder `zypp.conf.d/` (nicht gesetzt) | `gpgcheck=` je Repository (nicht gesetzt) | `gpgkey=`, rpm-Datenbank (6 Schlüssel) | `zypper --xmlout lr` |
 | Alpine | alpine | `apk` | `allow-untrusted` in `/etc/apk/config` | - | `/etc/apk/keys` (3, `alpine-keys`) | die Dateien; Ausgabe von `apk update` |
 | Archlinux | arch | `pacman` | `SigLevel` in `[options]` | `SigLevel` je Abschnitt | `/etc/pacman.d/gnupg` (183 Schlüssel) | `pacman-conf` |
 

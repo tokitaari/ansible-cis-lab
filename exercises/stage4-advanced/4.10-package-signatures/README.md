@@ -25,7 +25,7 @@ when it goes, but each package manager hides the bypass in a different place:
 | `apt` | debian, ubuntu | `apt.conf.d` (`Acquire::AllowInsecureRepositories` ...), a source's `trusted=yes` | `Signed-By` of the source |
 | `dnf` | rocky, alma | `gpgcheck` in `[main]` of `dnf.conf`, and per repository | `gpgkey=` of the repository |
 | `dnf5` | fedora | the same keys (`gpgcheck` is an alias of `pkg_gpgcheck`) | `gpgkey=` |
-| `zypper` | opensuse | `gpgcheck` in `[main]` of `zypp.conf`, and per repository | `gpgkey=` |
+| `zypper` | opensuse | `gpgcheck` in `[main]` of `zypp.conf` or a drop-in in `zypp.conf.d/`, and per repository | `gpgkey=` |
 | `pacman` | arch | `SigLevel` in `[options]`, and per repository section | the pacman keyring (one for all) |
 | `apk` | alpine | `/etc/apk/config` (`allow-untrusted`) | the keys in `/etc/apk/keys` (one set for all) |
 
@@ -37,7 +37,7 @@ write anything.
 
 - [ ] The per-manager data comes from a dict keyed by `ansible_facts.pkg_mgr`. The play stops with a clear message on a host whose value is not one of the six above.
 - [ ] apt: no global switch allows unsigned or insecure repositories (`apt-config dump` shows none set to true), and every source entry - one-line or deb822 - names its own key with `Signed-By` and has no `trusted`/`allow-insecure` option.
-- [ ] dnf, dnf5, zypper: `gpgcheck=1` is written in the main section of `dnf.conf` or `zypp.conf`, and every configured repository, enabled or not, checks package signatures in effect and names a `gpgkey`. zypper: the metadata check (`repo_gpgcheck`) is on as well.
+- [ ] dnf, dnf5, zypper: `gpgcheck=1` is written in the main section of `dnf.conf` (zypper: of `zypp.conf` or a drop-in in `/etc/zypp/zypp.conf.d/`), and every configured repository, enabled or not, checks package signatures in effect and names a `gpgkey`. zypper: the metadata check (`repo_gpgcheck`) is on as well.
 - [ ] pacman: every repository requires a trusted package signature in effect (its own `SigLevel`, or the global one when it sets none).
 - [ ] apk: no `allow-untrusted` in the global options, and every repository is an `https://` URL.
 - [ ] A repository that cannot be verified - it has no key - is removed, not "fixed" by switching its check on. After your play, a metadata refresh succeeds without a signature warning (apt, dnf, zypper, apk). Second run: `changed=0`.

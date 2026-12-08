@@ -120,13 +120,13 @@
               repositories without check or key: {{ bad | map('regex_replace', '^repo (\S+) .*$', '\1') | join(', ') | default('-', true) }}
             quiet: true
 
-    - name: Main switch written in the file (dnf, dnf5, zypper)
-      when: mgr in ['dnf', 'dnf5', 'zypper']
+    - name: Main switch written in the file (dnf, dnf5)
+      when: mgr in ['dnf', 'dnf5']
       block:
         - name: Gpgcheck line in the main section
           ansible.builtin.command:
             argv: [grep, -Ei, '^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*(1|yes|true|on)[[:space:]]*$',
-                   "{{ '/etc/zypp/zypp.conf' if mgr == 'zypper' else '/etc/dnf/dnf.conf' }}"]
+                   /etc/dnf/dnf.conf]
           register: mainline
           changed_when: false
           failed_when: false
@@ -141,6 +141,38 @@
     - name: Zypper
       when: mgr == 'zypper'
       block:
+        # zypp.conf first, then the drop-ins by name; the last value in [main] wins (zypp.conf(5))
+        - name: Gpgcheck value written in the system files
+          ansible.builtin.shell: |
+            export LC_ALL=C
+            value=unset
+            for f in /etc/zypp/zypp.conf /etc/zypp/zypp.conf.d/*.conf; do
+              [ -f "$f" ] || continue
+              section=
+              while read -r line || [ -n "$line" ]; do
+                case $line in
+                  '['*) section=$line ;;
+                  *=*)
+                    read -r key <<< "${line%%=*}"
+                    if [ "$section" = '[main]' ] && [ "$key" = gpgcheck ]; then
+                      read -r value <<< "${line#*=}"
+                    fi ;;
+                esac
+              done < "$f"
+            done
+            echo "${value,,}"
+          args:
+            executable: /bin/bash
+          register: zmain
+          changed_when: false
+          check_mode: false
+
+        - name: The main switch is written down
+          ansible.builtin.assert:
+            that: zmain.stdout in ['1', 'yes', 'true', 'on']
+            fail_msg: "gpgcheck in [main] of zypp.conf and zypp.conf.d is '{{ zmain.stdout }}'"
+            quiet: true
+
         - name: Repositories with the values in effect
           ansible.builtin.command: zypper -n --xmlout lr
           register: zview

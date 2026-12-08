@@ -105,6 +105,7 @@ start suppressed). `auditd.conf` has the same defaults on all eight hosts.
 | The check fails with `KEEP_LOGS` | its regular expressions are case-sensitive | lower case, as in the README |
 | A removed topic is still audited | its file is still in `rules.d` | cleanup task |
 | `augenrules --check` is "successful" | its exit code is 0 either way | read its text |
+| `--check` on a fresh host fails at the `auditd.conf` task: the file does not exist | only the package install creates it, and a dry run installs nothing | register the install and skip the edit with `when: not (ansible_check_mode and cis_audit_install is changed)`, as the solution does |
 
 ### Real-world notes
 - Roll rules out in two steps: write the files, then load them (`augenrules --load`, in a handler

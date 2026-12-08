@@ -111,6 +111,7 @@ unterdrücktem Dienststart). `auditd.conf` hat auf allen acht Hosts dieselben St
 | Der Check scheitert mit `KEEP_LOGS` | seine regulären Ausdrücke unterscheiden Groß-/Kleinschreibung | klein schreiben, wie in der README |
 | Ein entferntes Thema wird weiter auditiert | seine Datei liegt noch in `rules.d` | Aufräum-Task |
 | `augenrules --check` ist "erfolgreich" | sein Exit-Code ist in beiden Fällen 0 | seinen Text lesen |
+| `--check` auf einem frischen Host scheitert am `auditd.conf`-Task: die Datei existiert nicht | erst die Paketinstallation legt sie an, und ein Probelauf installiert nichts | die Installation registrieren und die Änderung mit `when: not (ansible_check_mode and cis_audit_install is changed)` überspringen, wie die Lösung |
 
 ### Praxis-Hinweise
 - Rolle Regeln in zwei Schritten aus: erst die Dateien schreiben, dann laden (`augenrules --load`,

@@ -258,7 +258,7 @@ in its build - which is why the benchmarks ask for the check without exceptions.
 |---|---|---|---|---|---|---|
 | Debian | debian, ubuntu | `apt` | `Acquire::Allow...`, `APT::Get::AllowUnauthenticated` in `apt.conf.d` | `trusted=yes`, `allow-insecure=yes` | `Signed-By` file; else `trusted.gpg.d` (9 / 2 keys) | `apt-config dump`; the sources |
 | RedHat | rocky, alma / fedora | `dnf` / `dnf5` | `gpgcheck` in `[main]` (fedora: no line, on by default) | `gpgcheck=` per repository | `gpgkey=`, rpm database (imported) | dnf Python API / `dnf5 --dump-*-config` |
-| Suse | opensuse | `zypper` | `gpgcheck` in `[main]` of `zypp.conf` (not set) | `gpgcheck=` per repository (not set) | `gpgkey=`, rpm database (6 keys) | `zypper --xmlout lr` |
+| Suse | opensuse | `zypper` | `gpgcheck` in `[main]` of `zypp.conf` or `zypp.conf.d/` (not set) | `gpgcheck=` per repository (not set) | `gpgkey=`, rpm database (6 keys) | `zypper --xmlout lr` |
 | Alpine | alpine | `apk` | `allow-untrusted` in `/etc/apk/config` | - | `/etc/apk/keys` (3, `alpine-keys`) | the files; `apk update` output |
 | Archlinux | arch | `pacman` | `SigLevel` in `[options]` | `SigLevel` per section | `/etc/pacman.d/gnupg` (183 keys) | `pacman-conf` |
 

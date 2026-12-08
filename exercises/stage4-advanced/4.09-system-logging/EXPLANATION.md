@@ -53,8 +53,9 @@ On opensuse the vendor file is `20-defaults-SUSE.conf` (`Audit=no`) and stays.
 `/var/log/journal`: journald reported "Runtime Journal (/run/log/journal/...)". Only `journalctl
 --flush` made it create the directory and switch ("System Journal (/var/log/journal/...)");
 afterwards the flag file `/run/systemd/journal/flushed` exists and a later restart writes to
-`/var` at once. The solution therefore has two handlers with `listen: journald config changed`:
-restart, then flush, in the order of the `handlers:` section.
+`/var` at once. The solution therefore has handlers with `listen: journald config changed`:
+restart, then flush, then `systemd-tmpfiles` (owner and mode, see the per-family notes), in the
+order of the `handlers:` section.
 
 #### A whole-config check before the restart
 `rsyslogd -N1 -f <drop-in>` exits 1 for a *valid* drop-in ("no active actions configured"),
@@ -85,8 +86,9 @@ what keeps the files at 0600.
 
 After the solution journald reported "max 200M" on the hosts measured (debian, ubuntu, fedora,
 opensuse, arch). On rocky and alma the flush created the journal file with 0640 `root:root`, the
-other hosts have `root:systemd-journal`; `systemd-journald.service(8)` suggests `systemd-tmpfiles
---create --prefix /var/log/journal` to give a new directory the right owner and mode.
+other hosts have `root:systemd-journal`. The solution therefore runs `systemd-tmpfiles --create
+--prefix /var/log/journal` after the flush, as `systemd-journald.service(8)` suggests; it gives
+the journal directory and `system.journal` the group `systemd-journal`. The check does not test it.
 
 ### Pitfalls and measured facts
 
