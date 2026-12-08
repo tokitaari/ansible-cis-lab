@@ -12,6 +12,10 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.7.2] - 2026-12-08
+
 ### Fixed
 - `lab.sh`: the ownership warning after `up` / `resume` shows the owners of `./work` and `./.lab`
   on macOS too (`ls -ldn` instead of the GNU-only `stat -c`). Rebuild: *none*
@@ -37,6 +41,8 @@ MINOR: new features or exercises, PATCH: fixes.
   Podman setup (compose frontend, `keep-id` in the container, `COMPOSE_FILE` handling, the eight
   targets, the learner flow with `lab check 0.02`, bind mount under SELinux); linked from the
   Podman section of `INSTALL.md` / `INSTALL.de.md`. Rebuild: *none*
+
+Rebuild: *none* (everything arrives with `git pull --ff-only`)
 
 ## [1.7.1] - 2026-12-02
 
@@ -1033,7 +1039,8 @@ Rebuild: *targets*
 - Own CIS control catalogue `cis/controls.yml`, docs (learning path, container limits,
   troubleshooting).
 
-[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.5.0...v1.6.0
