@@ -103,7 +103,7 @@ Installieren nichts, aber das CIS-Audit liest jede Repository-Datei, aktiviert o
 | `gpgcheck=0` in `[main]`, jedes Repository prüft trotzdem | der Wert im Repository gewinnt | beide Ebenen prüfen und setzen |
 | `find` mit `contains: signed-by=` findet nichts | `re.match` ab dem Zeilenanfang | `.*signed-by=` |
 | zypper `pkg_gpgcheck="0"` nach einer Aktualisierung | nicht gesetzt, folgt es der Metadatensignatur | `gpgcheck` + `repo_gpgcheck` verlangen |
-| Herstellereinstellungen von zypper gelten nicht mehr, nachdem du `/etc/zypp/zypp.conf` geschrieben hast | eine Datei in `/etc` ersetzt die gleichnamige Herstellerdatei in `/usr/etc` (`zypp.conf(5)`) | ein Drop-in in `/etc/zypp/zypp.conf.d/` |
+| ein Wert in `/usr/etc/zypp/zypp.conf` wirkt auf opensuse nicht | `/etc/zypp/zypp.conf` existiert im Image und ersetzt sie (`zypp.conf(5)`); sie gehört zu `libzypp`, und das Image hat sie geändert | eigene Einstellungen in ein Drop-in in `/etc/zypp/zypp.conf.d/` |
 | `pacman-conf -r core SigLevel` ist leer | es gibt nur den eigenen Wert des Abschnitts aus | auf `pacman-conf SigLevel` zurückfallen |
 | `apk update` endet mit 0 und `UNTRUSTED signature` | apk lässt das Repository weg und macht weiter | die Ausgabe durchsuchen, nicht nur den Exit-Code |
 | Ein aktiviertes Repository ohne Metadaten: `dnf makecache` rc 1 auf rocky, rc 0 auf fedora | `skip_if_unavailable` False (el10) / 1 (fedora) | nicht auf Fehler verlassen; die Konfiguration lesen |

@@ -8,7 +8,7 @@ Look first, read-only: `ansible targets -m ansible.builtin.setup -a 'gather_subs
 
 - "Has no key" is a property of a file you can find: `ansible.builtin.find` with `contains:` lists the files that name a key, and `| difference(...)` of all files minus those leaves the ones without. `contains:` is matched from the start of each line (`re.match`): start a pattern that may appear in the middle of a line with `.*`, and use `(?i)` for `Signed-By` / `signed-by`.
 - Fixing `gpgcheck=0` in the repository files is not enough: a repository without `gpgkey` cannot verify anything, and the README asks to remove it. The repository files that do have a key still get their `gpgcheck` turned on.
-- `[main]` gets the line with `community.general.ini_file` (`no_extra_spaces: true` keeps the style of `dnf.conf`). fedora has no line at all - the default is on, but the audit reads the file. On opensuse prefer a drop-in in `/etc/zypp/zypp.conf.d/`: an own `/etc/zypp/zypp.conf` replaces the vendor file.
+- `[main]` gets the line with `community.general.ini_file` (`no_extra_spaces: true` keeps the style of `dnf.conf`). fedora has no line at all - the default is on, but the audit reads the file. On opensuse prefer a drop-in in `/etc/zypp/zypp.conf.d/` to editing `/etc/zypp/zypp.conf`, a file of the `libzypp` package.
 - pacman: `pacman-conf --repo-list` names the repositories, `pacman-conf -r <repo> SigLevel` prints only what a repository sets itself (empty = global). `community.general.ini_file` with only `section:` and `state: absent` removes a whole section.
 - apk: `ansible.builtin.lineinfile` with `state: absent` removes a line by `regexp:`; a negative look-ahead such as `^(?!#)(?!https://)\S` matches a line that is neither a comment nor an https URL.
 

@@ -18,10 +18,10 @@ MINOR: new features or exercises, PATCH: fixes.
 - Glossary: entry `pause (lab)`. 3.04 explanation: pitfall row for the dry-run guard of the
   `auditd.conf` task. Rebuild: *none*
 - Exercise 4.10: the reference solution writes zypper's `gpgcheck=1` into the drop-in
-  `/etc/zypp/zypp.conf.d/60-cis.conf` instead of `/etc/zypp/zypp.conf`, which would replace the
-  vendor file. The check reads both places (the last value in `[main]` wins), so earlier
-  solutions still pass; README, hint, explanation and L16 name the drop-in. A target solved
-  before keeps its `zypp.conf` (`./lab.sh reset opensuse` removes it). Rebuild: *none*
+  `/etc/zypp/zypp.conf.d/60-cis.conf` instead of editing `/etc/zypp/zypp.conf`, a configuration
+  file of the `libzypp` package (`zypp.conf(5)` recommends drop-ins). The check reads both places
+  (the last value in `[main]` wins), so earlier solutions still pass; README, hint, explanation
+  and L16 name the drop-in. Rebuild: *none*
 - Exercise 4.09: the reference solution runs `systemd-tmpfiles --create --prefix
   /var/log/journal` after the flush, so the journal of rocky and alma gets the group
   `systemd-journal` instead of `root`. Rebuild: *none*

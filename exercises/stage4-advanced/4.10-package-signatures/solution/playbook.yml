@@ -16,7 +16,7 @@
         repo_dir: /etc/yum.repos.d
         refresh: [dnf, -y, makecache]
       zypper:
-        # a drop-in: an own /etc/zypp/zypp.conf would replace the vendor file
+        # a drop-in: /etc/zypp/zypp.conf is a file of the libzypp package
         main_conf: /etc/zypp/zypp.conf.d/60-cis.conf
         repo_dir: /etc/zypp/repos.d
         refresh: [zypper, -n, refresh]
