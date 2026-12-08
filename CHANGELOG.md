@@ -13,6 +13,10 @@ MINOR: new features or exercises, PATCH: fixes.
 ## [Unreleased]
 
 ### Fixed
+- `lab.sh`: the ownership warning after `up` / `resume` shows the owners of `./work` and `./.lab`
+  on macOS too (`ls -ldn` instead of the GNU-only `stat -c`). Rebuild: *none*
+- Glossary: entry `pause (lab)`. 3.04 explanation: pitfall row for the dry-run guard of the
+  `auditd.conf` task. Rebuild: *none*
 - Exercise 5.01 reference solution: control 5.4.2 drops skipped results (`rejectattr('skipped',
   'defined')`) before it copies the loop results into `cis_control_results`, so a run on a clean
   host no longer prints the ansible-core 2.22 deprecation warning about `skipped_reason` (every

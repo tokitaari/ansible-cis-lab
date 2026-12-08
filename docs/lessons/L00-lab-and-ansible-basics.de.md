@@ -424,4 +424,4 @@ Eine Übung startest du mit `lab start <id>`; `lab show <id>` zeigt ihre README.
 - `man 5 sshd_config` (`Banner`), `man 5 issue`
 - [Glossar](../GLOSSARY.de.md) - Begriffe dieser Lektion: ad-hoc command, `become`,
   `changed` / `ok`, `changed_when` / `failed_when`, control node, diff mode, facts, `hostvars`,
-  idempotency, interpreter discovery, inventory, module, pattern, `raw`, reset (lab), target
+  idempotency, interpreter discovery, inventory, module, pattern, pause (lab), `raw`, reset (lab), target
