@@ -85,7 +85,7 @@ missing file and satisfies `ansible-lint`'s `risky-file-permissions`.
 | `dnf5` | fedora | the same; no `gpgcheck` line in `dnf.conf` | `gpgcheck=1` in `[main]`, removes the repo, refresh | dnf5 5.4.6, rpm 6.0; `skip_if_unavailable = 1` |
 | `zypper` | opensuse | the same in `/etc/zypp/repos.d/` | `gpgcheck=1` in `zypp.conf.d/60-cis.conf`, removes the repo, `zypper ref` | the vendor repositories come from the service `openSUSE` |
 | `pacman` | arch | `[lab-legacy]` with `SigLevel = Optional TrustAll` | removes the section | `SigLevel = Required DatabaseOptional` |
-| `apk` | alpine | legacy repository line, `allow-untrusted` in `/etc/apk/config` | removes both lines, `apk update` | apk-tools 3.0.9 |
+| `apk` | alpine | legacy repository line, `allow-untrusted` in `/etc/apk/config` | removes both lines and the emptied `/etc/apk/config`, `apk update` | apk-tools 3.0.9 |
 
 The rpm keys were already imported in all four rpm images (`rpm -q gpg-pubkey`: rocky 2, alma 1,
 fedora 1, opensuse 6). A disabled repository with `gpgcheck=0` changes nothing at install time,
@@ -106,7 +106,7 @@ but the CIS audit reads every repository file, enabled or not.
 | An enabled repository without metadata: `dnf makecache` rc 1 on rocky, rc 0 on fedora | `skip_if_unavailable` False (el10) / 1 (fedora) | do not rely on errors; read the configuration |
 | `pacman -Sy` with a scratch `--dbpath` from `mktemp -d`: "Permission denied" | pacman 7 downloads as the user `alpm`, the directory is 0700 | no refresh on pacman (its databases are not signed) |
 | `package_facts` fails on arch: "Could not detect a supported package manager" | a repository section without a sync database makes every pacman command warn on stderr, and the module gives up on any stderr of `pacman -Qi` (CI, first image of this exercise) | the image ships the database of `[lab-legacy]`; on a real host run `pacman -Sy` once or remove the section |
-| A `/etc/apk/config` emptied by `lineinfile` stays | the module removes lines, not the file; apk reads only the first config file that exists (apk(8)), so it hides `/lib/apk/config` | harmless in the lab; delete it if it is empty |
+| A `/etc/apk/config` emptied by `lineinfile` stays | the module removes lines, not the file; apk reads only the first config file that exists (apk(8)), so it would hide a `/lib/apk/config` | harmless in the lab, whose alpine image has no `/lib/apk/config` (measured); the reference solution deletes it when it is empty (`stat`, then `file` with `state: absent`) |
 
 `gpgcheck=0` written into a repository file of the zypper service survived `zypper refs`: the
 service did not rewrite the file while the service itself was unchanged.

@@ -11,7 +11,7 @@
       register: f
       failed_when: false
 
-    - name: faillock configured and active
+    - name: Faillock configured and active
       vars:
         conf: "{{ f.results[0].content | default('') | b64decode }}"
         deny: "{{ conf | regex_findall('(?m)^\\s*deny\\s*=\\s*(\\d+)') | last | default(99) | int }}"

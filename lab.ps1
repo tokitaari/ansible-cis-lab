@@ -65,6 +65,16 @@ switch ($Command) {
   # down removes them - the next up starts all targets fresh (Python on alpine: lab solve 0.02 -y)
   'pause'   { docker compose stop }
   'resume' {
+    # after 'down' there is nothing to start - say so instead of docker's "no container" error
+    $paused = & {
+      $ErrorActionPreference = 'Continue'   # stderr of a native command must not stop the script
+      try { (docker compose ps -a -q control 2>$null | Out-String).Trim() } catch { '' }
+    }
+    if (-not $paused) {
+      Write-Host 'Nothing to resume: there is no paused lab (.\lab.ps1 down removes the containers).'
+      Write-Host 'Start a new lab with .\lab.ps1 up - the targets start fresh.'
+      exit 1
+    }
     docker compose start
     Wait-Ready
     Write-Host "`nResumed with the state of the last pause. Next: .\lab.ps1 shell"

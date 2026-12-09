@@ -88,7 +88,7 @@ hält das Modul davon ab, eine fehlende Datei anzulegen, und erfüllt `risky-fil
 | `dnf5` | fedora | dasselbe; keine Zeile `gpgcheck` in `dnf.conf` | `gpgcheck=1` in `[main]`, entfernt das Repository, Aktualisierung | dnf5 5.4.6, rpm 6.0; `skip_if_unavailable = 1` |
 | `zypper` | opensuse | dasselbe in `/etc/zypp/repos.d/` | `gpgcheck=1` in `zypp.conf.d/60-cis.conf`, entfernt das Repository, `zypper ref` | die Hersteller-Repositories kommen vom Service `openSUSE` |
 | `pacman` | arch | `[lab-legacy]` mit `SigLevel = Optional TrustAll` | entfernt den Abschnitt | `SigLevel = Required DatabaseOptional` |
-| `apk` | alpine | alte Repository-Zeile, `allow-untrusted` in `/etc/apk/config` | entfernt beide Zeilen, `apk update` | apk-tools 3.0.9 |
+| `apk` | alpine | alte Repository-Zeile, `allow-untrusted` in `/etc/apk/config` | entfernt beide Zeilen und das geleerte `/etc/apk/config`, `apk update` | apk-tools 3.0.9 |
 
 Die rpm-Schlüssel waren in allen vier rpm-Images schon importiert (`rpm -q gpg-pubkey`: rocky 2,
 alma 1, fedora 1, opensuse 6). Ein deaktiviertes Repository mit `gpgcheck=0` ändert beim
@@ -109,7 +109,7 @@ Installieren nichts, aber das CIS-Audit liest jede Repository-Datei, aktiviert o
 | Ein aktiviertes Repository ohne Metadaten: `dnf makecache` rc 1 auf rocky, rc 0 auf fedora | `skip_if_unavailable` False (el10) / 1 (fedora) | nicht auf Fehler verlassen; die Konfiguration lesen |
 | `pacman -Sy` mit einem Scratch-`--dbpath` aus `mktemp -d`: "Permission denied" | pacman 7 lädt als Benutzer `alpm` herunter, das Verzeichnis ist 0700 | keine Aktualisierung bei pacman (seine Datenbanken sind nicht signiert) |
 | `package_facts` scheitert auf arch: "Could not detect a supported package manager" | ein Repository-Abschnitt ohne Sync-Datenbank lässt jeden pacman-Befehl auf stderr warnen, und das Modul gibt bei jeder stderr-Ausgabe von `pacman -Qi` auf (CI, erstes Image dieser Übung) | das Image liefert die Datenbank von `[lab-legacy]` mit; auf einem echten Host einmal `pacman -Sy` oder den Abschnitt entfernen |
-| Ein von `lineinfile` geleertes `/etc/apk/config` bleibt | das Modul entfernt Zeilen, nicht die Datei; apk liest nur die erste vorhandene Konfigurationsdatei (apk(8)), also verdeckt sie `/lib/apk/config` | im Lab harmlos; leer löschen |
+| Ein von `lineinfile` geleertes `/etc/apk/config` bleibt | das Modul entfernt Zeilen, nicht die Datei; apk liest nur die erste vorhandene Konfigurationsdatei (apk(8)), also würde sie ein `/lib/apk/config` verdecken | im Lab harmlos, dessen alpine-Image kein `/lib/apk/config` hat (gemessen); die Musterlösung löscht sie, wenn sie leer ist (`stat`, dann `file` mit `state: absent`) |
 
 `gpgcheck=0`, in eine Repository-Datei des zypper-Service geschrieben, überstand `zypper refs`:
 Der Service schrieb die Datei nicht neu, solange er selbst unverändert war.

@@ -5,7 +5,7 @@
   vars:
     vault_file: "{{ lookup('ansible.builtin.env', 'LAB_WORK_DIR', default='/lab/work') }}/4.04/vault.yml"
   tasks:
-    - name: vault.yml is encrypted
+    - name: File vault.yml is encrypted
       ansible.builtin.assert:
         that: lookup('ansible.builtin.pipe', 'head -c 14 ' ~ (vault_file | quote) ~ ' 2>/dev/null || true') == '$ANSIBLE_VAULT'
         fail_msg: "{{ vault_file }} missing or not encrypted with ansible-vault"

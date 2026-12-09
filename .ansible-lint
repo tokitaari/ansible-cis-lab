@@ -6,11 +6,11 @@ exclude_paths:
   - control/
   - targets/
   - .lab/
-  - exercises/**/check.yml
   - exercises/_common/
   - exercises/**/starter/
 kinds:
   - vars: "**/vault.yml"
   - execution-environment: "**/execution-environment.yml"
   - playbook: "**/solution/*.yml"
+  - playbook: "exercises/**/check.yml"
   - tasks: "**/solution/tasks/*.yml"

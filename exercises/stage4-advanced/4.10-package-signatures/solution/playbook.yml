@@ -164,6 +164,19 @@
             state: absent
           notify: package sources changed
 
+        - name: Look at /etc/apk/config after the edit
+          ansible.builtin.stat:
+            path: /etc/apk/config
+          register: cis_apk_config
+
+        # lineinfile removes lines, not the file; apk reads only the first config file that
+        # exists, so an empty /etc/apk/config would hide a /lib/apk/config
+        - name: Remove /etc/apk/config when it is empty
+          ansible.builtin.file:
+            path: /etc/apk/config
+            state: absent
+          when: cis_apk_config.stat.exists and cis_apk_config.stat.size == 0
+
         - name: Only https repositories (a local or http path has no transport protection)
           ansible.builtin.lineinfile:
             path: /etc/apk/repositories

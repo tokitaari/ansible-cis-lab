@@ -14,8 +14,9 @@
         path: "{{ db[ansible_facts.os_family] }}"
       register: st
 
+    # a read-only probe: the check tests the exact answer of systemctl (enabled, static, masked ...)
     - name: Timer state
-      ansible.builtin.command: systemctl is-enabled cis-aidecheck.timer
+      ansible.builtin.command: systemctl is-enabled cis-aidecheck.timer  # noqa: command-instead-of-module
       register: timer
       changed_when: false
       failed_when: false

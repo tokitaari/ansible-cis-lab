@@ -17,6 +17,7 @@
 # host step after the solve in the control node and after its rerun: the command runs here,
 # in the repository, with LAB_EE_CONTEXT, LAB_EE_WORKDIR and LAB_EE_IMAGE pointing to its work
 # directory, which is then .lab/run-work (the host must see it) instead of /tmp/lab-run-work.
+# A passed run removes .lab/run-work again; a failed one leaves it for a look.
 # The chain is the learner's path through the cumulative exercises: ONE reset, then every step
 # (2.-4.) in one work directory on the state the steps before left; prerequisites a step before
 # already solved are not solved again. The first failing step stops the chain.
@@ -346,6 +347,8 @@ run_with_host_step() {
     [[ $rc -eq 0 ]] || return $rc
     [[ -z "$h" ]] || return 14
   fi
+  # passed: nothing to look at, do not leave the build context in the repository
+  rm -rf "${HOST_WD:?}" 2>/dev/null || echo "note: could not remove $HOST_WD" >>"$f"
   return 0
 }
 

@@ -34,7 +34,7 @@
   vars:
     report: "{{ lookup('ansible.builtin.env', 'LAB_WORK_DIR', default='/lab/work') }}/4.05/inventory.md"
   tasks:
-    - name: inventory.md lists all targets
+    - name: File inventory.md lists all targets
       vars:
         md: "{{ lookup('ansible.builtin.file', report, errors='ignore') | default('', true) }}"
       ansible.builtin.assert:

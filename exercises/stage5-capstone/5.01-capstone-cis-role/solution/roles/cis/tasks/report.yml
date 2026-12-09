@@ -2,7 +2,9 @@
 - name: Report | summarise per host
   ansible.builtin.set_fact:
     cis_summary:
-      mode: "{{ cis_mode }}"
+      # a dry run (--check, e.g. the idempotency run of 'lab check') changes nothing and records
+      # deviations as 'fail' (control.yml): it is an audit, whatever cis_mode says
+      mode: "{{ 'audit' if ansible_check_mode else cis_mode }}"
       level: "{{ cis_level | int }}"
       platform: "{{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}"
       counts: >-

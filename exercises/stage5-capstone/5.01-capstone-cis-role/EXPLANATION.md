@@ -10,8 +10,9 @@
   every target, and `compliance.json` must cover eight hosts, each with `mode: audit`, `level`,
   `counts`, at least 14 `findings` and no `fail`.
 
-Then `site.yml` runs once more with `--check` (enforce mode) and must report `changed=0`. The report
-tasks run in that run too, so after `lab check 5.01` the report says `mode: enforce` (measured).
+Then `lab check` runs `site.yml` once more with `--check` (its idempotency run, enforce mode),
+which must report `changed=0`. The report tasks run in that run too; the reference solution records
+a dry run as an audit, so after `lab check 5.01` its report still says `mode: audit` (measured).
 
 Not checked: the first audit on fresh hosts, `fixed`, exceptions, `compliance.md`, a Level 2 audit
 on fresh hosts and the second enforce run (only its `--check` stand-in). The README's sequence was
@@ -39,7 +40,7 @@ the included file, and a task's own `check_mode: false` still wins. The expressi
 `ansible_check_mode or cis_mode == 'audit'`. The plain `"{{ cis_mode == 'audit' }}"` is `false` in
 enforce mode and overrides `--check`: with it, `ansible-playbook site.yml --check` wrote files on
 the targets (measured). `cis_status` uses the same condition, so a dry run in enforce mode records a deviation
-as `fail`, not `fixed`, while the report says `mode: enforce`. Inside the include
+as `fail`, not `fixed`, and `report.yml` writes `mode: audit` for it. Inside the include
 `ansible_check_mode` is only the command-line flag (L10), so test the mode variable there.
 
 #### Registry, decision, recording
@@ -120,7 +121,7 @@ ubuntu and fedora (`guest`, 3.05) fail it too.
 | `--tags ...` selects nothing | the controls carry no tags, only the `always` tasks run | `cis_controls_only` |
 | `[DEPRECATION WARNING]: While processing '<<container>>': The 'skipped_reason' value is deprecated` | since ansible-core 2.22 a loop over an empty list (`cis_uid0_extra`, `cis_empty_password` on a clean host) carries that key, and `set_fact` copies the result into `cis_control_results` | the reference solution drops skipped results before it copies them (filter `rejectattr('skipped', 'defined')`), so it stays silent (measured); a `when` on the loop task does not help; a role that copies the results as they are only prints the warning - nothing reads the key, and ansible-core 2.24 removes it |
 | The report shows old data | A failed run writes no report | Check the recap and the file time |
-| After `lab check 5.01` the report says `enforce` | The `--check` run rewrites it | Run the audit again for evidence |
+| After `lab check 5.01` your report says `enforce` | The `--check` run rewrites it with `cis_mode` as it is | Write `audit` when `ansible_check_mode` is set, as the reference solution does, or run the audit again for evidence |
 
 ### Real-world notes
 The audit mode changes no configuration, but it is not zero-touch: on Debian/Ubuntu it refreshes
