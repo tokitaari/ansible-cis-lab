@@ -340,8 +340,15 @@ Whether it also survives the loss of the connection depends on how it was starte
 over `ssh` (ansible-core 2.21.6 against a local sshd on one machine, and 2.22.1 against the lab's
 debian target), the connection was killed two seconds after the start: jobs started by `shell`
 (plain `&` and `nohup`) and by an `async` task with `poll: 0` still finished, a job started by
-`raw` did not run to the end (the cause was not investigated). The lesson for a rollback is to test
-it, deliberately and on every platform you use, and not to assume it.
+`raw` did not run to the end. The cause is the terminal: for `raw`, the `ssh` connection asks for
+one (`ssh -tt`), for `shell` it does not, since with pipelining the module goes over standard
+input. When the session ends, the terminal hangs up, and the job, still in the shell's process
+group, gets `SIGHUP` - a killed connection is not even needed. Measured on all eight targets with
+2.22.1: a `raw` job died as soon as its command returned; the same job with `-e
+ansible_ssh_use_tty=false`, and one started by `shell`, finished; `nohup` saved a `raw` job only
+when the command waited a second before it returned (without that pause the hangup came first). The
+lesson for a rollback is to test it, deliberately and on every platform you use, and not to assume
+it.
 
 **Piece 2: `async` starts a job, but nothing cancels it.** L09 introduced `async` and
 `async_status`. `async_status` has two modes, `status` and `cleanup`, and no way to stop a job:
@@ -495,7 +502,7 @@ prefix is a string, `'24'`). Broken a host? `./lab.sh reset <host>` restores it.
 | `'dict object' has no attribute 'default_ipv4'` | `gather_subset: min` leaves the network facts out | gather the network subset |
 | A test task succeeds after the lock-out | ordinary tasks reuse the open connection | test with a task that opens a new connection, such as `wait_for_connection` |
 | The test passes on a host that has just been rolled back | the rollback fired while the test was still waiting | a test timeout shorter than the rollback delay; check the live state afterwards |
-| The rollback never fires | the job died with its session (a `raw` job did in a test) | start the job so that it survives, and test that on each platform |
+| The rollback never fires | the job died with its session (`raw` runs in a terminal, which sends `SIGHUP` when it closes) | start the job with `shell` or `async`, or set `ansible_ssh_use_tty: false`, and test that on each platform |
 | The table is gone after a restart, the file is unchanged | the file is a recipe, the kernel holds the state | check the live state, and persist through the service |
 
 ## Exercises

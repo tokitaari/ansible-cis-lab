@@ -295,14 +295,15 @@ The task prints `dG9rZW49dG9rLTQ3MTE=`, and `printf dG9rZW49dG9rLTQ3MTE= | base6
 file on the host, which holds the plaintext. Do not print what you registered from a
 secret-bearing task, and do not register it unless the next task needs it.
 
-Masking has two side effects. A `debug` cannot show a registered secret any more, at any
-verbosity, and there is no switch for a single task; to look at a value while debugging, write it
-into a file on a throwaway host and read it there. And a short secret is masked wherever it
-occurs: with a vaulted value `an`, ansible-core 2.22.1 printed `TASK [$REDACTED$sible.builtin.debug]`,
-showed a changed task as `ok`, wrote `ch$REDACTED$ged=2` into the recap, and a `debug` printed
-nothing at all, because the keys of its own result were masked. Vault only values that are long and
-do not occur in ordinary text. The vault password is registered too: a `debug` whose text contained
-it printed `$REDACTED$`.
+Masking has two side effects. A `debug` cannot show a registered secret any more, at any verbosity,
+and there is no switch for a single task; to look at a value while debugging, write it into a file
+on a throwaway host and read it there. And a short secret is masked wherever it occurs: with a
+vaulted value `an`, ansible-core 2.22.1 printed `TASK [$REDACTED$sible.builtin.debug]`, showed a
+changed task as `ok`, wrote `ch$REDACTED$ged=2` into the recap, and a `debug` printed nothing at
+all, because the keys of its own result were masked. On the lab even the host name changed: every
+line for `debian` said `debi$REDACTED$`. Vault only values that are long and do not occur in
+ordinary text. The vault password is registered too: a `debug` whose text contained it printed
+`$REDACTED$`.
 
 Three more details. In a loop, `no_log` also hides the item: the label becomes
 `(censored due to no_log)`. A failure inside a `no_log` task is reported without its cause, only

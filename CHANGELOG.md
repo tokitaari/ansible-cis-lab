@@ -23,6 +23,10 @@ MINOR: new features or exercises, PATCH: fixes.
   letter now; 6 read-only probes carry a `noqa` with the reason). Rebuild: *none*
 - `tools/run-solutions.sh` removes `.lab/run-work` after a passed run with a host step (6.03); a
   failed run leaves it for a look. Rebuild: *none*
+- L13: the cause of the `raw` rollback job that died - `raw` runs in a terminal (`ssh -tt`), which
+  sends `SIGHUP` when the session ends; measured on all eight targets. L17: on Alpine `setup-ntp`
+  proposes BusyBox `ntpd` (since alpine-conf 3.20), and `chrony-nts` is the chrony with NTS. L12: a
+  short vaulted value masks even the host name. Rebuild: *none*
 
 ### Fixed
 - `./lab.sh resume` / `.\lab.ps1 resume` after `down`: says that there is no paused lab and points

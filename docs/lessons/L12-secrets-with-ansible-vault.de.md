@@ -310,12 +310,13 @@ registriere es nur, wenn die nächste Task es braucht.
 Die Maskierung hat zwei Nebenwirkungen. Ein `debug` kann ein registriertes Geheimnis nicht mehr
 zeigen, bei keiner Ausführlichkeitsstufe, und es gibt keinen Schalter für eine einzelne Task; um
 einen Wert beim Debuggen anzusehen, schreib ihn auf einem Wegwerf-Host in eine Datei und lies ihn
-dort. Und ein kurzes Geheimnis wird überall maskiert, wo es vorkommt: Mit einem verschlüsselten Wert
-`an` gab ansible-core 2.22.1 `TASK [$REDACTED$sible.builtin.debug]` aus, zeigte eine geänderte
+dort. Und ein kurzes Geheimnis wird überall maskiert, wo es vorkommt: Mit einem verschlüsselten
+Wert `an` gab ansible-core 2.22.1 `TASK [$REDACTED$sible.builtin.debug]` aus, zeigte eine geänderte
 Task als `ok`, schrieb `ch$REDACTED$ged=2` in den Recap, und ein `debug` gab gar nichts aus, weil
-die Schlüssel seines eigenen Ergebnisses maskiert waren. Verschlüssele nur Werte, die lang sind und
-nicht in gewöhnlichem Text vorkommen. Auch das Vault-Passwort wird registriert: Ein `debug`, dessen
-Text es enthielt, gab `$REDACTED$` aus.
+die Schlüssel seines eigenen Ergebnisses maskiert waren. Im Lab änderte sich sogar der Hostname:
+Jede Zeile für `debian` sagte `debi$REDACTED$`. Verschlüssele nur Werte, die lang sind und nicht in
+gewöhnlichem Text vorkommen. Auch das Vault-Passwort wird registriert: Ein `debug`, dessen Text es
+enthielt, gab `$REDACTED$` aus.
 
 Drei weitere Einzelheiten. In einer Schleife verbirgt `no_log` auch das Element: Das Label wird zu
 `(censored due to no_log)`. Ein Fehler in einer `no_log`-Task wird ohne Ursache gemeldet, nur

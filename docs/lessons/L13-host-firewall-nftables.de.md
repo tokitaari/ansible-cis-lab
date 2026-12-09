@@ -345,9 +345,15 @@ sich. Ob er auch den Verlust der Verbindung überlebt, hängt davon ab, wie er g
 zwei Tests über `ssh` (ansible-core 2.21.6 gegen einen lokalen sshd auf einem Rechner, und 2.22.1
 gegen das debian-Target des Labs) wurde die Verbindung zwei Sekunden nach dem Start getötet: Jobs,
 die `shell` (einfaches `&` und `nohup`) und eine `async`-Aufgabe mit `poll: 0` gestartet hatten,
-liefen trotzdem zu Ende, ein von `raw` gestarteter Job lief nicht zu Ende (die Ursache wurde nicht
-untersucht). Die Lehre für einen Rollback: Teste ihn gezielt und auf jeder Plattform, die du
-benutzt, und nimm es nicht einfach an.
+liefen trotzdem zu Ende, ein von `raw` gestarteter Job lief nicht zu Ende. Die Ursache ist das
+Terminal: Für `raw` fordert die `ssh`-Verbindung eines an (`ssh -tt`), für `shell` nicht, weil mit
+Pipelining das Modul über die Standardeingabe geht. Endet die Sitzung, legt das Terminal auf, und
+der Job, noch in der Prozessgruppe der Shell, bekommt `SIGHUP` - eine getötete Verbindung braucht
+es dafür nicht einmal. Gemessen auf allen acht Targets mit 2.22.1: Ein `raw`-Job starb, sobald sein
+Befehl zurückkehrte; derselbe Job mit `-e ansible_ssh_use_tty=false` und einer, den `shell`
+gestartet hatte, liefen zu Ende; `nohup` rettete einen `raw`-Job nur, wenn der Befehl vor der
+Rückkehr eine Sekunde wartete (ohne die Pause kam das Auflegen zuerst). Die Lehre für einen
+Rollback: Teste ihn gezielt und auf jeder Plattform, die du benutzt, und nimm es nicht einfach an.
 
 **Baustein 2: `async` startet einen Job, aber nichts bricht ihn ab.** L09 hat `async` und
 `async_status` eingeführt. `async_status` hat zwei Modi, `status` und `cleanup`, und keine
@@ -505,7 +511,7 @@ Präfix ist ein String, `'24'`). Host kaputt? `./lab.sh reset <host>` stellt ihn
 | `'dict object' has no attribute 'default_ipv4'` | `gather_subset: min` lässt die Netzwerk-Fakten weg | das Netzwerk-Subset erheben |
 | Eine Testaufgabe gelingt nach dem Aussperren | gewöhnliche Aufgaben benutzen die offene Verbindung weiter | mit einer Aufgabe testen, die eine neue Verbindung öffnet, etwa `wait_for_connection` |
 | Der Test besteht auf einem Host, der gerade zurückgerollt wurde | der Rollback löste aus, während der Test noch wartete | ein Test-Timeout kürzer als die Rollback-Verzögerung; danach den aktiven Zustand prüfen |
-| Der Rollback löst nie aus | der Job starb mit seiner Sitzung (ein `raw`-Job tat es in einem Test) | den Job so starten, dass er überlebt, und das auf jeder Plattform testen |
+| Der Rollback löst nie aus | der Job starb mit seiner Sitzung (`raw` läuft in einem Terminal, das beim Schließen `SIGHUP` sendet) | den Job mit `shell` oder `async` starten oder `ansible_ssh_use_tty: false` setzen, und das auf jeder Plattform testen |
 | Die Tabelle ist nach einem Neustart weg, die Datei unverändert | die Datei ist ein Rezept, der Kernel hält den Zustand | den aktiven Zustand prüfen und über den Dienst persistieren |
 
 ## Übungen

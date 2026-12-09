@@ -347,11 +347,12 @@ policy fits the application.
 | Debian | debian, ubuntu | AppArmor (Debian since 10, Ubuntu) | GRUB 2: `/boot/grub/grub.cfg`, `update-grub`, `grub-mkpasswd-pbkdf2` | debian: systemd-timesyncd or chrony; ubuntu: chrony with NTS since 25.10 |
 | RedHat | rocky, alma, fedora | SELinux, `targeted`, enforcing | GRUB 2: `/boot/grub2/`, `grub2-setpassword` writes `user.cfg` | chrony |
 | Suse | opensuse | SELinux enforcing since Leap 16 (AppArmor up to 15.6, still selectable after installation) | GRUB 2: `/boot/grub2/`; GRUB2-BLS and systemd-boot as alternatives | chrony |
-| Alpine | alpine | none set up | extlinux (BIOS) or GRUB (UEFI), chosen by the installer | chosen in `setup-ntp`: chrony (the default answer), BusyBox `ntpd` or OpenNTPD |
+| Alpine | alpine | none set up | extlinux (BIOS) or GRUB (UEFI), chosen by the installer | chosen in `setup-ntp`: BusyBox `ntpd` (the default answer since alpine-conf 3.20), chrony or OpenNTPD |
 | Archlinux | arch | none set up; AppArmor needs the `lsm=` kernel parameter | your choice (GRUB, systemd-boot, ...) | systemd-timesyncd, part of systemd, enabled by hand |
 
 The table describes installations, not the lab images: the images install none of the MAC tools,
-bootloaders or time daemons. Alpine's chrony package is built without NTS.
+bootloaders or time daemons. On Alpine 3.24 the package `chrony` is built without NTS; the package
+`chrony-nts` has it (both chrony 4.8, measured on the lab's alpine target).
 
 ### In the lab containers
 
