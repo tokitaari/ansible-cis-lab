@@ -12,7 +12,18 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+- Control node: `ansible` 15.0.0 -> 15.1.0 (`ansible-core` stays 2.22.1; `community.general`
+  14.0.1 -> 14.1.0, `ansible.netcommon` 8.7.1 -> 8.8.0, `ansible.posix` and `ansible.utils`
+  unchanged) and `molecule` 26.11.1 -> 26.12.0 (supersedes Dependabot #78). The reference
+  solution of 6.03 pins `community.general` 14.1.0, because the check compares the execution
+  environment with the collection versions of the control node; L18 names Molecule 26.12.0.
+  The idempotence behaviour that L18 and the 6.01 explanation describe is the same in 26.11.1
+  and 26.12.0. Rebuild: *control*
+
+Rebuild: *control* (`docker compose build control && docker compose up -d --force-recreate
+control`; an existing `ee:latest` image of 6.03 stays valid, a new build of the solution pins
+`community.general` 14.1.0)
 
 ## [1.7.2] - 2026-12-08
 

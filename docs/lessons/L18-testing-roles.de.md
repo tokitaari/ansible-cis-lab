@@ -55,7 +55,7 @@ jeder Schritt läuft auch einzeln:
 molecule --version
 ```
 
-Der Control Node des Labs hat Molecule 26.11.1 mit einem Driver, `default`. Ein *Driver* legt
+Der Control Node des Labs hat Molecule 26.12.0 mit einem Driver, `default`. Ein *Driver* legt
 Testinstanzen an und löscht sie wieder - in den meisten Setups Container oder virtuelle Maschinen.
 Der Control Node hat keine Container-Laufzeit, und das Lab hat schon acht Hosts, darum nimmt das
 Szenario den Default-Driver mit `managed: false` (Molecule legt nichts an und löscht nichts) und
@@ -215,7 +215,7 @@ tut. `molecule converge` stellt die Datei wieder her; `ansible targets -m ansibl
 
 Lies das Ergebnis eines Laufs an seinem Exit-Code und seiner `CRITICAL`-Zeile ab. Ein `molecule
 test`, dessen Idempotenz-Schritt scheitert, endet mit Exit-Code 1 und `CRITICAL Idempotence test
-failed`, gefolgt von den Tasks, die geändert haben - und Molecule 26.11.1 gibt danach eine
+failed`, gefolgt von den Tasks, die geändert haben - und Molecule 26.12.0 gibt danach eine
 Zusammenfassung aus, die `idempotence: Executed: Successful` und `failed=0` sagt.
 
 ## CIS-Hintergrund
