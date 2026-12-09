@@ -54,7 +54,7 @@ scenario `default` lives in `molecule/default/` below the directory you run Mole
 molecule --version
 ```
 
-The lab's control node has Molecule 26.11.1 with one driver, `default`. A *driver* creates and
+The lab's control node has Molecule 26.12.0 with one driver, `default`. A *driver* creates and
 destroys test instances - containers or virtual machines in most setups. The control node has no
 container runtime, and the lab has eight hosts already, so the scenario uses the default driver
 with `managed: false` (Molecule creates and destroys nothing) and names no `platforms`: the hosts
@@ -209,7 +209,7 @@ state=absent"` removes it when you are done.
 
 Read the result of a run by its exit code and its `CRITICAL` line. A `molecule test` whose
 idempotence step fails ends with exit code 1 and `CRITICAL Idempotence test failed`, followed by
-the tasks that changed - and Molecule 26.11.1 then prints a summary that says `idempotence:
+the tasks that changed - and Molecule 26.12.0 then prints a summary that says `idempotence:
 Executed: Successful` and `failed=0`.
 
 ## CIS background

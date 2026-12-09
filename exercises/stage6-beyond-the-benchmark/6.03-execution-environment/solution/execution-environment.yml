@@ -21,7 +21,7 @@ dependencies:
       - name: ansible.posix
         version: 2.2.2
       - name: community.general
-        version: 14.0.1
+        version: 14.1.0
   python:
     - jmespath==1.1.0
     # 51.0.0 makes every ansible command print a CryptographyDeprecationWarning (DSA)
