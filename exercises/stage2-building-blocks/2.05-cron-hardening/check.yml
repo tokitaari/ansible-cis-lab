@@ -37,7 +37,7 @@
         path: /etc/cron.allow
       register: allow
 
-    - name: cron.allow exists (except Alpine)
+    - name: File cron.allow exists (except Alpine)
       ansible.builtin.assert:
         that:
           - allow.stat.exists

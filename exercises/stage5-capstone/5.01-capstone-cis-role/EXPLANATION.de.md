@@ -11,9 +11,10 @@ ausgeführt hast:
   `changed=0` auf jedem Target durchlaufen, und `compliance.json` muss acht Hosts abdecken, jeder
   mit `mode: audit`, `level`, `counts`, mindestens 14 `findings` und keinem `fail`.
 
-Danach läuft `site.yml` noch einmal mit `--check` (Enforce-Modus) und muss `changed=0` melden. Die
-Berichts-Tasks laufen dabei mit, nach `lab check 5.01` steht im Bericht also `mode: enforce`
-(gemessen).
+Danach führt `lab check` `site.yml` noch einmal mit `--check` aus (sein Idempotenz-Lauf,
+Enforce-Modus), der `changed=0` melden muss. Die Berichts-Tasks laufen dabei mit; die Musterlösung
+erfasst einen Probelauf als Audit, nach `lab check 5.01` steht in ihrem Bericht also weiter
+`mode: audit` (gemessen).
 
 Nicht geprüft: das erste Audit auf frischen Hosts, `fixed`, Ausnahmen, `compliance.md`, ein
 Level-2-Audit auf frischen Hosts und der zweite Enforce-Lauf (nur sein Ersatz mit `--check`). Die
@@ -42,8 +43,8 @@ Ausdruck ist `ansible_check_mode or cis_mode == 'audit'`. Das einfache
 `"{{ cis_mode == 'audit' }}"` ist im Enforce-Modus `false` und überstimmt `--check`: Damit hat
 `ansible-playbook site.yml --check` Dateien auf den Targets geschrieben (gemessen). `cis_status`
 nutzt dieselbe Bedingung, ein Probelauf im Enforce-Modus erfasst eine Abweichung also als `fail`,
-nicht als `fixed`, während der Bericht `mode: enforce` sagt. Im Include ist `ansible_check_mode`
-nur der Kommandozeilen-Schalter (L10), teste dort also die Modus-Variable.
+nicht als `fixed`, und `report.yml` schreibt dafür `mode: audit`. Im Include ist
+`ansible_check_mode` nur der Kommandozeilen-Schalter (L10), teste dort also die Modus-Variable.
 
 #### Registry, Entscheidung, Erfassung
 `vars/main.yml` listet 16 Kontrollen (id, level, file, optional `requires`). `control.yml`
@@ -128,7 +129,7 @@ mit leerem Passwort, daher scheitern ubuntu und fedora (`guest`, 3.05) hier eben
 | `--tags ...` wählt nichts aus | die Kontrollen tragen keine Tags, nur die `always`-Tasks laufen | `cis_controls_only` |
 | `[DEPRECATION WARNING]: While processing '<<container>>': The 'skipped_reason' value is deprecated` | seit ansible-core 2.22 trägt ein Loop über eine leere Liste (`cis_uid0_extra`, `cis_empty_password` auf einem sauberen Host) diesen Schlüssel, und `set_fact` kopiert das Ergebnis nach `cis_control_results` | die Musterlösung wirft übersprungene Ergebnisse weg, bevor sie sie kopiert (Filter `rejectattr('skipped', 'defined')`), und bleibt damit still (gemessen); ein `when` am Loop-Task hilft nicht; eine Rolle, die die Ergebnisse unverändert kopiert, gibt nur die Warnung aus - nichts liest den Schlüssel, und ansible-core 2.24 entfernt ihn |
 | Der Bericht zeigt alte Daten | Ein gescheiterter Lauf schreibt keinen Bericht | Recap und Dateizeit prüfen |
-| Nach `lab check 5.01` sagt der Bericht `enforce` | Der Lauf mit `--check` schreibt ihn neu | Für den Nachweis das Audit erneut ausführen |
+| Nach `lab check 5.01` sagt dein Bericht `enforce` | Der Lauf mit `--check` schreibt ihn neu, mit `cis_mode`, wie es ist | `audit` schreiben, wenn `ansible_check_mode` gesetzt ist, wie die Musterlösung, oder für den Nachweis das Audit erneut ausführen |
 
 ### Praxis-Hinweise
 Der Audit-Modus ändert keine Konfiguration, ist aber nicht berührungsfrei: Auf Debian/Ubuntu

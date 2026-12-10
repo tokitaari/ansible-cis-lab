@@ -25,7 +25,7 @@
     # openSUSE Leap 16 ships the vendor file /usr/etc/sudoers with mode 0444, so 'visudo -c'
     # exits 1 even on an untouched host. Only that complaint is tolerated, any other line
     # (syntax/parse errors, bad permissions on files in /etc) still fails.
-    - name: use_pty and logfile configured
+    - name: Sudo options use_pty and logfile configured
       vars:
         text: "{{ content.content | default('') | b64decode }}"
         visudo_problems: >-

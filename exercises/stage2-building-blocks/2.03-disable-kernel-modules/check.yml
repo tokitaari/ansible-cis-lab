@@ -15,7 +15,7 @@
       register: files
       failed_when: false
 
-    - name: install /bin/false + blacklist for each module
+    - name: Install /bin/false + blacklist for each module
       vars:
         text: "{{ item.content | default('') | b64decode }}"
       ansible.builtin.assert:

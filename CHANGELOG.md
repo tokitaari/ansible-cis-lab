@@ -12,7 +12,21 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+- 5.01 reference solution: a dry run (`--check`, such as the idempotency run of `lab check 5.01`)
+  writes `mode: audit` into `compliance.json`, as its findings are recorded as an audit already;
+  before, the report said `enforce` after `lab check`. Rebuild: *none*
+- 4.10 reference solution: on alpine, an `/etc/apk/config` that is empty after the
+  `allow-untrusted` line is gone is removed (apk reads only the first config file that exists).
+  Rebuild: *none*
+- `tools/static-check.sh lint` also lints every `check.yml` (7 task names start with a capital
+  letter now; 6 read-only probes carry a `noqa` with the reason). Rebuild: *none*
+- `tools/run-solutions.sh` removes `.lab/run-work` after a passed run with a host step (6.03); a
+  failed run leaves it for a look. Rebuild: *none*
+
+### Fixed
+- `./lab.sh resume` / `.\lab.ps1 resume` after `down`: says that there is no paused lab and points
+  to `up`, instead of the error message of docker. Rebuild: *none*
 
 ## [1.7.3] - 2026-12-09
 

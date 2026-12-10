@@ -88,6 +88,12 @@ case "${1:-help}" in
     ;;
   pause)   docker compose stop ;;
   resume)
+    # after 'down' there is nothing to start - say so instead of docker's "no container" error
+    if [[ -z "$(docker compose ps -a -q control 2>/dev/null)" ]]; then
+      echo "Nothing to resume: there is no paused lab (./lab.sh down removes the containers)."
+      echo "Start a new lab with ./lab.sh up - the targets start fresh."
+      exit 1
+    fi
     docker compose start
     wait_ready
     echo; echo "Resumed with the state of the last pause. Next: ./lab.sh shell"

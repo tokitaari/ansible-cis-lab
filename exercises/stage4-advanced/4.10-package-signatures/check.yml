@@ -229,7 +229,8 @@
     - name: Apk
       when: mgr == 'apk'
       block:
-        - name: Global options and repositories
+        # a missing file or an empty grep is an answer; the last 'true' ends the script with 0
+        - name: Global options and repositories  # noqa: risky-shell-pipe
           ansible.builtin.shell: |
             for f in /etc/apk/config /lib/apk/config; do
               [ -f "$f" ] && sed -n 's/^[[:space:]]*\(allow-untrusted\).*/option \1/p' "$f"

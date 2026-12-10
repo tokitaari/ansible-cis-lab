@@ -13,7 +13,7 @@
 
     # Enabled: systemd/sysv report status=enabled; OpenRC (Alpine) reports no status, only the
     # runlevels the service is added to.
-    - name: vsftpd is stopped and disabled (or absent)
+    - name: Service vsftpd is stopped and disabled (or absent)
       vars:
         vsftpd_enabled: "{{ vsftpd_svc.status | default('') == 'enabled' or 'default' in (vsftpd_svc.runlevels | default([], true)) }}"
       ansible.builtin.assert:

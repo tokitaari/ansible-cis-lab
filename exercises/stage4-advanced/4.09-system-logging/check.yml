@@ -60,15 +60,16 @@
           failed_when: false
           check_mode: false
 
+        # a read-only probe: the check tests the exact answer of systemctl (enabled, static, masked ...)
         - name: Service state
-          ansible.builtin.command: systemctl is-enabled rsyslog
+          ansible.builtin.command: systemctl is-enabled rsyslog  # noqa: command-instead-of-module
           register: renabled
           changed_when: false
           failed_when: false
           check_mode: false
 
         - name: Service running
-          ansible.builtin.command: systemctl is-active rsyslog
+          ansible.builtin.command: systemctl is-active rsyslog  # noqa: command-instead-of-module
           register: ractive
           changed_when: false
           failed_when: false
@@ -86,7 +87,8 @@
           failed_when: false
           check_mode: false
 
-        - name: Network inputs
+        # the rule takes '||' for a pipe; no match is an answer here, not an error
+        - name: Network inputs  # noqa: risky-shell-pipe
           ansible.builtin.shell: >-
             grep -Ehs '^[^#]*(imtcp|imudp)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf || true
           register: rnet
@@ -142,8 +144,9 @@
           changed_when: false
           check_mode: false
 
+        # BusyBox ps on alpine: a missing daemon is an empty answer, not an error
         - name: Running daemon and its arguments
-          ansible.builtin.shell: ps -o args | grep '^/sbin/syslogd' || true
+          ansible.builtin.shell: ps -o args | grep '^/sbin/syslogd' || true  # noqa: risky-shell-pipe
           register: sproc
           changed_when: false
           check_mode: false

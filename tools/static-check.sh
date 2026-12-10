@@ -2,7 +2,8 @@
 # Static quality gate for the lab repository - no containers, no targets needed.
 #   tools/static-check.sh                 all checks
 #   tools/static-check.sh lint links      only the named checks
-# Checks: yaml (yamllint), lint (ansible-lint, profile production, on every solution/),
+# Checks: yaml (yamllint), lint (ansible-lint, profile production, on every solution/ and
+#         check.yml),
 #         meta, parity, links, controls, lessons (tools/static_check.py - see its docstring).
 # Needs python3 + PyYAML, yamllint and ansible-lint - all present in the control node:
 #   docker compose exec control /lab/tools/static-check.sh
@@ -54,7 +55,7 @@ if wanted lint; then
     { env -u ANSIBLE_CONFIG \
         ANSIBLE_VAULT_PASSWORD_FILE="$ROOT/exercises/stage4-advanced/4.04-vault-break-glass-account/solution/.vault-pass" \
         ANSIBLE_ROLES_PATH="$ROOT/exercises/stage5-capstone/5.01-capstone-cis-role/solution/roles:$ROOT/exercises/stage6-beyond-the-benchmark/6.01-testing-the-role/solution/roles:$ROOT/ansible/roles" \
-        ansible-lint --profile production --nocolor exercises/*/*/solution 2>&1 1>&3 |
+        ansible-lint --profile production --nocolor exercises/*/*/solution exercises/*/*/check.yml 2>&1 1>&3 |
         awk '/^WARNING +Directory expansion discovered [0-9]+ file\(s\)\./ { skip = 5 }
              skip > 0 { skip--; if ($0 ~ /configuring\/ *$/) skip = 0; next }
              { print }' >&2
