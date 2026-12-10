@@ -360,11 +360,12 @@ ob die Policy zur Anwendung passt.
 | Debian | debian, ubuntu | AppArmor (Debian seit 10, Ubuntu) | GRUB 2: `/boot/grub/grub.cfg`, `update-grub`, `grub-mkpasswd-pbkdf2` | debian: systemd-timesyncd oder chrony; ubuntu: chrony mit NTS seit 25.10 |
 | RedHat | rocky, alma, fedora | SELinux, `targeted`, Durchsetzung | GRUB 2: `/boot/grub2/`, `grub2-setpassword` schreibt `user.cfg` | chrony |
 | Suse | opensuse | SELinux mit Durchsetzung seit Leap 16 (AppArmor bis 15.6, nach der Installation weiter wählbar) | GRUB 2: `/boot/grub2/`; GRUB2-BLS und systemd-boot als Alternativen | chrony |
-| Alpine | alpine | keine eingerichtet | extlinux (BIOS) oder GRUB (UEFI), vom Installer gewählt | in `setup-ntp` gewählt: chrony (die Standardantwort), BusyBox-`ntpd` oder OpenNTPD |
+| Alpine | alpine | keine eingerichtet | extlinux (BIOS) oder GRUB (UEFI), vom Installer gewählt | in `setup-ntp` gewählt: BusyBox-`ntpd` (die Standardantwort seit alpine-conf 3.20), chrony oder OpenNTPD |
 | Archlinux | arch | keine eingerichtet; AppArmor braucht den Kernel-Parameter `lsm=` | deine Wahl (GRUB, systemd-boot, ...) | systemd-timesyncd, Teil von systemd, von Hand aktiviert |
 
 Die Tabelle beschreibt Installationen, nicht die Lab-Images: Die Images installieren keine
-MAC-Werkzeuge, Bootloader oder Zeitdienste. Alpines chrony-Paket ist ohne NTS gebaut.
+MAC-Werkzeuge, Bootloader oder Zeitdienste. Unter Alpine 3.24 ist das Paket `chrony` ohne NTS
+gebaut; das Paket `chrony-nts` hat es (beide chrony 4.8, gemessen auf dem alpine-Target des Labs).
 
 ### In den Lab-Containern
 
