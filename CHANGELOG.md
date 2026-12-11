@@ -12,7 +12,15 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+- `.\lab.ps1` under Windows PowerShell 5.1: arguments reach `lab` and `docker compose` (`-v` was
+  dropped; `-e`, `-i` and `-C` stopped with an error; `a,b`, empty strings and quotes arrived
+  changed; a bare `--` is still consumed by PowerShell); `reset <one host>` passes the host name
+  instead of its letters; `up` no longer stops when docker writes to stderr while the targets are
+  not ready; a failing `docker compose` sets the exit code; the shell stays in your directory.
+  Measured against a docker stub, not with real Docker. Rebuild: *none*
+
+Rebuild: *none* (everything arrives with `git pull --ff-only`)
 
 ## [1.7.4] - 2026-12-10
 

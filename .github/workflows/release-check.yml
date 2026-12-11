@@ -27,3 +27,18 @@ jobs:
         run: pip install -r control/requirements.txt
       - name: Static quality gate (yamllint, ansible-lint, meta, EN/DE parity, links, controls)
         run: tools/static-check.sh
+  # lab.ps1 against a docker stub: no Docker, no images (tools/test-lab-ps1.ps1)
+  ps1-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: lab.ps1 against a docker stub (pwsh)
+        shell: pwsh
+        run: ./tools/test-lab-ps1.ps1
+  ps1-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: lab.ps1 against a docker stub (Windows PowerShell 5.1)
+        shell: powershell  # 5.1; 'pwsh' would be PowerShell 7
+        run: .\tools\test-lab-ps1.ps1 -Require51
