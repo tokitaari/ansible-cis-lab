@@ -12,6 +12,10 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.7.4] - 2026-12-10
+
 ### Changed
 - 5.01 reference solution: a dry run (`--check`, such as the idempotency run of `lab check 5.01`)
   writes `mode: audit` into `compliance.json`, as its findings are recorded as an audit already;
@@ -31,6 +35,8 @@ MINOR: new features or exercises, PATCH: fixes.
 ### Fixed
 - `./lab.sh resume` / `.\lab.ps1 resume` after `down`: says that there is no paused lab and points
   to `up`, instead of the error message of docker. Rebuild: *none*
+
+Rebuild: *none* (everything arrives with `git pull --ff-only`)
 
 ## [1.7.3] - 2026-12-09
 
@@ -1072,7 +1078,8 @@ Rebuild: *targets*
 - Own CIS control catalogue `cis/controls.yml`, docs (learning path, container limits,
   troubleshooting).
 
-[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.3...HEAD
+[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.4...HEAD
+[1.7.4]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.0...v1.7.1
