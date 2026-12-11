@@ -1,10 +1,26 @@
 # Host-side wrapper for Windows (PowerShell 7+ / Windows PowerShell 5.1)
 # Lifecycle via docker compose, everything else is forwarded to 'lab' in the control node.
-param([Parameter(Position = 0)][string]$Command = 'help',
-      [Parameter(Position = 1, ValueFromRemainingArguments = $true)][string[]]$Rest)
+# No param() block: a [Parameter()] attribute makes a script "advanced", and PowerShell then takes
+# -v, -e, -i, -c ... for its own parameters instead of passing them on.
+$Command = 'help'
+$Rest = @()
+if ($args.Count -gt 0) { $Command = $args[0] }
+if ($args.Count -gt 1) { $Rest = @($args[1..($args.Count - 1)]) }
+# Only arguments that need it are touched, so that e.g. the exercise id 4.10 stays as typed.
+for ($i = 0; $i -lt $Rest.Count; $i++) {
+  if ($Rest[$i] -is [array]) { $Rest[$i] = $Rest[$i] -join ',' }   # unquoted a,b is an array
+  # Windows PowerShell 5.1 (and pwsh < 7.3) drops empty strings and inner quotes on the way to docker
+  if ($Rest[$i] -is [string] -and $PSVersionTable.PSVersion -lt [version]'7.3') {
+    if ($Rest[$i] -eq '') { $Rest[$i] = '""' }
+    elseif ($Rest[$i].Contains('"')) {
+      $quoted = $Rest[$i] -replace '(\\*)"', '$1$1\"'
+      if ($quoted -match '\s') { $quoted = $quoted -replace '(\\+)$', '$1$1' }
+      $Rest[$i] = $quoted
+    }
+  }
+}
 $ErrorActionPreference = 'Stop'
 $CallerPwd = (Get-Location -PSProvider FileSystem).ProviderPath
-Set-Location -Path $PSScriptRoot
 if (-not $env:LAB_UID) { $env:LAB_UID = '1000' }
 if (-not $env:LAB_TZ) {
   $iana = $null
@@ -40,13 +56,14 @@ $Targets = 'debian','ubuntu','rocky','alma','fedora','opensuse','arch','alpine'
 function Wait-Ready {
   Write-Host 'Waiting for targets to accept SSH ...'
   for ($i = 0; $i -lt 60; $i++) {
-    docker compose exec -T -u learner control ansible targets -m ansible.builtin.raw -a true *> $null
+    # EAP Continue: with Stop, 5.1 ends the script as soon as docker writes to a redirected stderr
+    & { $ErrorActionPreference = 'Continue'; docker compose exec -T -u learner control ansible targets -m ansible.builtin.raw -a true *> $null }
     if ($LASTEXITCODE -eq 0) { break }
     Start-Sleep -Seconds 3
   }
   docker compose exec -T -u learner control lab status
   # ./work and ./.lab must be writable for learner in the control node
-  docker compose exec -T -u learner control sh -c 'test -w /lab/work && test -w /lab/.lab' *> $null
+  & { $ErrorActionPreference = 'Continue'; docker compose exec -T -u learner control sh -c 'test -w /lab/work && test -w /lab/.lab' *> $null }
   if ($LASTEXITCODE -ne 0) {
     Write-Host "`nWARNING: ./work or ./.lab is not writable for learner in the control node"
     Write-Host '         progress or work files will not be saved - see docs/TROUBLESHOOTING.md'
@@ -54,12 +71,17 @@ function Wait-Ready {
   }
 }
 
+# the location is restored at the end: a script shares it with the shell that called it
+Push-Location -LiteralPath $PSScriptRoot
+try {
 switch ($Command) {
   'up' {
     if ($env:COMPOSE_FILE -like '*compose.podman.yaml*') { Write-Host 'rootless Podman: using compose.podman.yaml (userns keep-id)' }
     docker compose up -d --build
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Wait-Ready
     Write-Host "`nReady. Next: .\lab.ps1 shell   then   lab placement   or   lab show 0.01"
+    $global:LASTEXITCODE = 0
   }
   # pause/resume keep the containers (and every change made to the targets);
   # down removes them - the next up starts all targets fresh (Python on alpine: lab solve 0.02 -y)
@@ -76,14 +98,17 @@ switch ($Command) {
       exit 1
     }
     docker compose start
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Wait-Ready
     Write-Host "`nResumed with the state of the last pause. Next: .\lab.ps1 shell"
+    $global:LASTEXITCODE = 0
   }
   'down'    { docker compose down }
   'destroy' { docker compose down -v --rmi local }
   'reset' {
     if (-not $Rest) { Write-Host 'usage: .\lab.ps1 reset <host...|all>'; exit 1 }
-    $hosts = if ($Rest[0] -eq 'all') { $Targets } else { $Rest }
+    # @(): without it a single host becomes a string, and splatting passes it letter by letter
+    $hosts = @(if ($Rest[0] -eq 'all') { $Targets } else { $Rest })
     docker compose up -d --force-recreate --no-deps @hosts
   }
   'shell' { docker compose exec -u learner control bash }
@@ -140,3 +165,7 @@ switch ($Command) {
   'logs'  { docker compose logs @Rest }
   default { docker compose exec -u learner control lab $Command @Rest }
 }
+} finally {
+  Pop-Location
+}
+exit $LASTEXITCODE   # pass on docker's exit code, as lab.sh does
