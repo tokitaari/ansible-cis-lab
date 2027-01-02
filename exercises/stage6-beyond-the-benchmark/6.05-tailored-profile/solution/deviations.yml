@@ -1,0 +1,12 @@
+---
+# The deviations of this organisation from CIS Level 1 - each with the reason an auditor asks for.
+deviations:
+  - rule: use_pam_wheel_group_for_su
+    selected: false
+    reason: Nobody has a root password here - administrators use sudo, so su needs no group rule.
+  - rule: no_nologin_in_shells
+    selected: true
+    reason: Not in CIS Level 1. FTP and mail services trust /etc/shells, a locked account must not count.
+  - value: var_accounts_user_umask
+    selector: "077"
+    reason: Shared administration hosts - a new file must be private, 027 still lets the group read.

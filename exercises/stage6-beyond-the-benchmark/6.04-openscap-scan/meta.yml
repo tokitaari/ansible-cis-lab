@@ -1,0 +1,24 @@
+---
+id: '6.04'
+slug: openscap-scan
+stage: 6
+stage_name: Stage 6 - Beyond the benchmark
+stage_name_de: Stufe 6 - Über den Benchmark hinaus
+title:
+  en: 'OpenSCAP: scan four hosts and judge the results'
+  de: 'OpenSCAP: vier Hosts scannen und die Ergebnisse beurteilen'
+difficulty: 4
+minutes: 75
+cis:
+  section: '-'
+  level: '-'
+hosts: debian:ubuntu:fedora:rocky
+requires: []
+concepts:
+- OpenSCAP
+- SCAP data stream
+- XCCDF results
+- exit codes
+- applicability
+idempotency: true
+solve: ansible-playbook site.yml

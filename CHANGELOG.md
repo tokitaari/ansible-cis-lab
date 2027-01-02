@@ -12,7 +12,30 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
+### Added
+- Lessons L21 (scanning with OpenSCAP: data streams, exit codes, result states, applicability,
+  reports) and L22 (ComplianceAsCode and tailoring: sources, building content, tailoring files,
+  generated playbooks), EN and DE, with 11 glossary terms. Rebuild: *none*
+- Exercise 6.04: scan debian, ubuntu, fedora and rocky with the CIS Level 1 server profile, fetch
+  results and report, and write a summary in which a host without an evaluated rule is
+  `no-result`, not `pass`. Rebuild: *control*
+- Exercise 6.05: a tailored profile with three documented deviations, a play that fails when
+  `oscap` ignores one of them, and a generated remediation playbook that is reviewed, not run.
+  Rebuild: *control*
+- Control node: `openscap-scanner`, `openscap-utils` and the build tools for ComplianceAsCode
+  (`cmake`, `ninja-build`, `xsltproc`, `libxml2-utils`), its sources at a pinned commit in
+  `/opt/cac/content`, and the data streams for Debian 13 and Ubuntu 26.04 in `/opt/cac/ds`. The
+  image grows by about 500 MB, its build takes one to two minutes longer. Dependabot does not
+  watch the commit (`CAC_REF` in `control/Dockerfile`). Rebuild: *control*
+
+### Changed
+- CI: `solo stage6` may take 50 minutes (was 35). The OpenSCAP bonus item of 5.03 now compares a scan
+  before and after your 5.01 role. Rebuild: *none*
+
 ### Fixed
+- L17 explained the 324 `notapplicable` results of the OpenSCAP scan on rocky with the container
+  check for `/.dockerenv`. Only a few rules have that check; most depend on a kernel package, and a
+  scan without one evaluated rule points to content for another operating system. Rebuild: *none*
 - `.\lab.ps1` under Windows PowerShell 5.1: arguments reach `lab` and `docker compose` (`-v` was
   dropped; `-e`, `-i` and `-C` stopped with an error; `a,b`, empty strings and quotes arrived
   changed; a bare `--` is still consumed by PowerShell); `reset <one host>` passes the host name
@@ -20,7 +43,7 @@ MINOR: new features or exercises, PATCH: fixes.
   not ready; a failing `docker compose` sets the exit code; the shell stays in your directory.
   Measured against a docker stub, not with real Docker. Rebuild: *none*
 
-Rebuild: *none* (everything arrives with `git pull --ff-only`)
+Rebuild: *control*
 
 ## [1.7.4] - 2026-12-10
 

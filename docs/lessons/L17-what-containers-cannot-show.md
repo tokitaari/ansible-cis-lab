@@ -302,11 +302,12 @@ The examples above show two ways for a role to find out where it runs:
   differ between runtimes.
 
 ComplianceAsCode, the project behind the SCAP Security Guide, uses the second way: rules that only
-make sense on a real machine carry a platform check that tests for `/.dockerenv` and
-`/run/.containerenv`, and their Ansible remediations test `ansible_virtualization_type`. On the
-rocky target, OpenSCAP's CIS Level 1 server profile therefore returned `notapplicable` for all 324
-rules in three seconds (scap-security-guide 0.1.82, measured): nothing was checked, and nothing
-failed.
+make sense on a real machine carry a platform check. `machine` tests for `/.dockerenv` and
+`/run/.containerenv`; the far more frequent `system_with_kernel` tests for an installed kernel
+package. In the CIS Level 1 server profile for Debian 13, 7 of 427 rules depend on the first and 228
+on the second (measured at the commit in the control node). The others are evaluated in a container
+as well. A scan in which *no* rule is evaluated has another cause: the content is made for another
+operating system. L21 explains both, and exercise 6.04 shows them.
 
 Either way the control does not vanish: it is reported as not applicable *with the reason* (L10),
 the guarded tasks stay in the role and get tested where they can run - a VM per family, driven by
@@ -378,7 +379,7 @@ setting or the clock.
 | Package installs fail after `noexec` on `/tmp` or `/var/tmp` | scripts unpack and run from there | roll out with a canary, test the package jobs |
 | The console asks for the GRUB password at every boot | the menu entries lack `--unrestricted` | password for editing only, booting unrestricted |
 | The host's clock jumps after a test | a time daemon ran in a privileged container | configure only (`lab_in_container`) |
-| OpenSCAP reports every rule `notapplicable` in a container | the content's platform check finds `/.dockerenv` | scan a VM, or the image from outside |
+| OpenSCAP reports many rules `notapplicable` in a container | their platform check finds `/.dockerenv` or no kernel package | scan a VM; for *every* rule see L21 |
 
 ## Exercises
 
@@ -393,8 +394,8 @@ modules),
 `not-applicable` with a reason, and
 [6.01](../../exercises/stage6-beyond-the-benchmark/6.01-testing-the-role/README.md) builds the
 Molecule scenario that could run the guarded tasks on a VM.
-[5.03](../../exercises/stage5-capstone/5.03-compare-with-community-role/README.md) has a bonus item
-with OpenSCAP that shows the platform check of this lesson at work.
+[6.04](../../exercises/stage6-beyond-the-benchmark/6.04-openscap-scan/README.md) scans four targets
+with OpenSCAP and shows the platform checks of this lesson at work.
 
 Start an exercise with `lab start <id>`; `lab show <id>` prints its README.
 

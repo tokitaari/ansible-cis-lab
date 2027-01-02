@@ -315,11 +315,12 @@ Die Beispiele oben zeigen zwei Wege, auf denen eine Rolle herausfindet, wo sie l
   Heuristik, und die Werte unterscheiden sich zwischen Runtimes.
 
 ComplianceAsCode, das Projekt hinter dem SCAP Security Guide, nimmt den zweiten Weg: Regeln, die
-nur auf einer echten Maschine Sinn ergeben, tragen eine Plattformprüfung, die nach `/.dockerenv`
-und `/run/.containerenv` sucht, und ihre Ansible-Remediationen prüfen
-`ansible_virtualization_type`. Auf dem rocky-Target lieferte OpenSCAPs CIS-Profil Level 1 Server
-deshalb für alle 324 Regeln `notapplicable`, in drei Sekunden (scap-security-guide 0.1.82,
-gemessen): Nichts wurde geprüft, und nichts schlug fehl.
+nur auf einer echten Maschine Sinn ergeben, tragen eine Plattformprüfung. `machine` sucht nach
+`/.dockerenv` und `/run/.containerenv`; das viel häufigere `system_with_kernel` sucht nach einem
+installierten Kernel-Paket. Im Profil CIS Level 1 Server für Debian 13 hängen 7 von 427 Regeln an der
+ersten und 228 an der zweiten (gemessen auf dem Commit im Control-Node). Die übrigen werden auch im
+Container ausgewertet. Ein Scan, in dem *keine* Regel ausgewertet wird, hat eine andere Ursache: Die
+Inhalte sind für ein anderes Betriebssystem gemacht. L21 erklärt beides, und Übung 6.04 zeigt es.
 
 So oder so verschwindet das Control nicht: Es wird *mit Grund* als nicht anwendbar gemeldet (L10),
 die geschützten Tasks bleiben in der Rolle und werden dort getestet, wo sie laufen können - auf
@@ -391,7 +392,7 @@ Boot-Einstellung oder die Uhr.
 | Paketinstallationen scheitern nach `noexec` auf `/tmp` oder `/var/tmp` | Skripte entpacken und starten von dort | mit einem Canary ausrollen, die Paket-Jobs testen |
 | Die Konsole fragt bei jedem Start nach dem GRUB-Passwort | den Menüeinträgen fehlt `--unrestricted` | Passwort nur zum Ändern, Starten ohne Einschränkung |
 | Die Uhr des Hosts springt nach einem Test | ein Zeitdienst lief in einem privilegierten Container | nur konfigurieren (`lab_in_container`) |
-| OpenSCAP meldet in einem Container jede Regel als `notapplicable` | die Plattformprüfung der Inhalte findet `/.dockerenv` | eine VM scannen, oder das Image von außen |
+| OpenSCAP meldet in einem Container viele Regeln als `notapplicable` | ihre Plattformprüfung findet `/.dockerenv` oder kein Kernel-Paket | eine VM scannen; bei *jeder* Regel siehe L21 |
 
 ## Übungen
 
@@ -406,8 +407,8 @@ Konfiguration schreiben, den Schritt schützen, der auf den Host wirken würde:
 Grund als `not-applicable`, und
 [6.01](../../exercises/stage6-beyond-the-benchmark/6.01-testing-the-role/README.de.md) baut das
 Molecule-Szenario, das die geschützten Tasks auf einer VM laufen lassen könnte.
-[5.03](../../exercises/stage5-capstone/5.03-compare-with-community-role/README.de.md) hat einen
-Bonuspunkt mit OpenSCAP, der die Plattformprüfung dieser Lektion bei der Arbeit zeigt.
+[6.04](../../exercises/stage6-beyond-the-benchmark/6.04-openscap-scan/README.de.md) scannt vier
+Targets mit OpenSCAP und zeigt die Plattformprüfungen dieser Lektion bei der Arbeit.
 
 Starte eine Übung mit `lab start <id>`; `lab show <id>` gibt ihre README aus.
 
