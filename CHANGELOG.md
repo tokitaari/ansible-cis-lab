@@ -12,6 +12,10 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.8.0] - 2027-01-02
+
 ### Added
 - Lessons L21 (scanning with OpenSCAP: data streams, exit codes, result states, applicability,
   reports) and L22 (ComplianceAsCode and tailoring: sources, building content, tailoring files,
@@ -1109,7 +1113,8 @@ Rebuild: *targets*
 - Own CIS control catalogue `cis/controls.yml`, docs (learning path, container limits,
   troubleshooting).
 
-[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.4...HEAD
+[Unreleased]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.4...v1.8.0
 [1.7.4]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/tokitaari/ansible-cis-lab/compare/v1.7.1...v1.7.2
