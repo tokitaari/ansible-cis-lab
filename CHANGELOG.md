@@ -12,7 +12,11 @@ MINOR: new features or exercises, PATCH: fixes.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+- Control node: `pytest-testinfra` 10.2.2 -> 11.0.0 (supersedes Dependabot #90). It needs Python 3.11
+  or newer (the control node has 3.13) and raises a `RuntimeError` when a test runs an Ansible
+  module on an unreachable host. Exercise 6.01 stays as it is: its check gives the same results
+  with 10.2.2 and 11.0.0. Rebuild: *control*
 
 ## [1.8.0] - 2027-01-02
 
