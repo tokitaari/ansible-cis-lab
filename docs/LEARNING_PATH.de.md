@@ -25,7 +25,7 @@ ohne sich zu langweilen oder überfordert zu sein:
 | **3 Mittelstufe** | alles als Rolle mit Tags strukturieren, CLIs idempotent kapseln, mit PAM-Werkzeugen arbeiten, Audit-Regeln entwerfen | ~4,5 h |
 | **4 Fortgeschritten** | reine Audit-Berichte schreiben, Profile und Ausnahmen umsetzen, datengetriebene Multi-Plattform-Rollen bauen, Geheimnisse verwalten, Firewalls sicher ausrollen, lange Jobs asynchron ausführen, einen Logger je Host konfigurieren, Paketsignaturen prüfen | ~11,5 h |
 | **5 Abschluss** | eine produktionsreife CIS-Rolle mit Audit-/Enforce-Modus und sicherem Rollout liefern und fremde Rollen kritisch prüfen | ~7 h |
-| **6 Über den Benchmark hinaus** | eine Rolle mit Molecule und testinfra gegen die Lab-Targets testen, mit eigenen Sollwerten; Filter- und Callback-Plugins für den Compliance-Report schreiben; den Control-Node mit ansible-builder als Execution Environment bauen | ~4,5 h |
+| **6 Über den Benchmark hinaus** | eine Rolle mit Molecule und testinfra gegen die Lab-Targets testen, mit eigenen Sollwerten; Filter- und Callback-Plugins für den Compliance-Report schreiben; den Control-Node mit ansible-builder als Execution Environment bauen; Hosts mit OpenSCAP scannen, die Ergebnisse beurteilen und das Profil anpassen | ~7 h |
 
 ## Lektionen
 
@@ -59,6 +59,8 @@ auf die Abschnitte der Lektionen.
 | [L18 - Rollen testen: Molecule, testinfra und Tests, die scheitern können](lessons/L18-testing-roles.de.md) | 6.01 | ~20 Min. |
 | [L19 - Eigene Plugins: Filter und Callbacks](lessons/L19-own-plugins.de.md) | 6.02 | ~25 Min. |
 | [L20 - Execution Environments: der Control-Node als Container-Image](lessons/L20-execution-environments.de.md) | 6.03 | ~20 Min. |
+| [L21 - Scannen mit OpenSCAP: Data Streams, Ergebnisse und was nicht geprüft wurde](lessons/L21-scanning-with-openscap.de.md) | 6.04 | ~20 Min. |
+| [L22 - ComplianceAsCode und Tailoring: von der Regel zum eigenen Profil](lessons/L22-complianceascode-and-tailoring.de.md) | 6.05 | ~20 Min. |
 
 ## Empfohlene Reihenfolge und Abhängigkeiten
 
@@ -66,7 +68,7 @@ auf die Abschnitte der Lektionen.
 - Die Aufgaben in Stufe 2 sind voneinander unabhängig.
 - **3.01** fasst 0.04-2.06 zu einer Rolle zusammen; **4.03** erweitert sie um Stufe 3; **5.01** macht daraus das Abschlussprojekt.
 - 4.01, 4.02, 4.04-4.10 sind unabhängige "Werkzeugkasten"-Aufgaben - nach Interesse wählen.
-- Stufe 6 geht über den Benchmark hinaus. **6.01** bringt eine eigene kleine Rolle mit (`cis_mini`) und braucht nur 0.02, nicht 5.01; **6.02** nimmt ihre Befunde aus der nur lesenden Rolle `cis_probe` in `ansible/roles/` und braucht ebenfalls nur 0.02; **6.03** baut ein Image des Control-Nodes mit Docker auf dem Host (`./lab.sh ee build`, `./lab.sh ee run`) und liest die Targets nur.
+- Stufe 6 geht über den Benchmark hinaus. **6.01** bringt eine eigene kleine Rolle mit (`cis_mini`) und braucht nur 0.02, nicht 5.01; **6.02** nimmt ihre Befunde aus der nur lesenden Rolle `cis_probe` in `ansible/roles/` und braucht ebenfalls nur 0.02; **6.03** baut ein Image des Control-Nodes mit Docker auf dem Host (`./lab.sh ee build`, `./lab.sh ee run`) und liest die Targets nur; **6.04** scannt vier Targets mit OpenSCAP und setzt nichts voraus; **6.05** passt das Profil an und baut auf dem Scan von 6.04 auf.
 - **Starter-Dateien** gibt es für die Playbook-Übungen der Stufen 0-2, dazu das leere Rollengerüst von 3.01, die Rolle `cis_mini` von 6.01 und das `site.yml` von 6.02 und 6.03. Ab Stufe 3 erweiterst du
   deine eigene Rolle und Playbooks, `lab start` legt dann meist nur das Arbeitsverzeichnis an.
 - `lab start` warnt, wenn eine Übung auf einer aufbaut, die du noch nicht bestanden hast (`requires` in ihrer `meta.yml`).

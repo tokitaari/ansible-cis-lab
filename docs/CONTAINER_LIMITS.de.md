@@ -61,6 +61,10 @@ volle Arbeit.
   `/etc/rsyslog.d/00-lab-container.conf` mit `global(libcapng.enable="off")`: rsyslog behält die
   Capabilities seiner Unit und versucht nicht, welche abzugeben. Kopiere die Datei nicht auf
   andere Familien - ein rsyslog ohne libcap-ng lehnt die Option ab.
+- OpenSCAP (6.04, 6.05) wertet hier nur einen Teil eines CIS-Profils aus: Regeln, die ein Kernel-Paket
+  oder eine echte Maschine brauchen, sind `notapplicable`, z. B. jede SSH-Regel (debian: 160 von 427
+  Regeln ausgewertet). Auf rocky werten die Inhalte aus dem Paket gar keine Regel aus. Lektion
+  [L21](lessons/L21-scanning-with-openscap.de.md) erklärt beides.
 
 ## Das volle Bild?
 

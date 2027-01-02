@@ -58,6 +58,10 @@ is the switch the reference solutions use. The same code does the full job on re
   with `global(libcapng.enable="off")`: rsyslog keeps the capabilities of its unit and does not
   try to drop any. Do not copy the file to other families - an rsyslog built without libcap-ng
   rejects the option.
+- OpenSCAP (6.04, 6.05) evaluates only part of a CIS profile here: rules that need a kernel package or
+  a real machine are `notapplicable`, e.g. every SSH rule (debian: 160 of 427 rules evaluated). The
+  packaged content evaluates no rule on rocky at all. Lesson
+  [L21](lessons/L21-scanning-with-openscap.md) explains both.
 
 ## Want the full picture?
 

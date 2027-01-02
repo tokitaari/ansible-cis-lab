@@ -17,6 +17,8 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **ansible-builder** - Tool that turns an execution environment definition (`execution-environment.yml`, schema version 3) into a build context (`ansible-builder create`) and builds the image with Podman or Docker (`build`). ([L20](lessons/L20-execution-environments.md#the-definition-file))
 - **ansible-navigator** - Command-line tool that runs playbooks in an execution environment with Podman or Docker: `ansible-navigator run site.yml --eei <image>`. ([L20](lessons/L20-execution-environments.md#where-ees-run))
 - **`any_errors_fatal`** - Play keyword: a failure on one host ends the play for all hosts. ([L14](lessons/L14-production-rollout.md#failure-semantics-who-stops-when-something-fails))
+- **applicability** - Whether a rule is meant for the scanned system. OpenSCAP decides it for the whole benchmark, a group and a rule; if it is not, the result is `notapplicable`, which says nothing about the host. ([L21](lessons/L21-scanning-with-openscap.md#why-a-rule-is-notapplicable))
+- **ARF** - Asset Reporting Format: one XML file with the data stream, the results of a scan and data about the host, made for systems that collect scans. ([L21](lessons/L21-scanning-with-openscap.md#results-arf-and-the-report))
 - **`assert`** - `ansible.builtin.assert` fails when a condition is false - the tool to check input before the first change. ([L11](lessons/L11-profiles-exceptions-and-data-driven-roles.md#exceptions-are-records-and-input-is-validated-before-anything-runs))
 - **`async` / `poll` / `async_status`** - Run a task in the background on the target: `async` is the maximum run time in seconds, `poll: 0` returns at once, `async_status` asks for the result later. ([L09](lessons/L09-auditing-and-integrity.md#long-running-tasks-async-poll-and-async_status))
 - **at** - Schedules a job that runs once at a given time (`atd` runs it). ([L06](lessons/L06-job-schedulers.md#where-jobs-come-from-and-whose-authority-they-run-under))
@@ -49,14 +51,18 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **CIS-CAT** - CIS's assessment tool: checks a system against a Benchmark and computes a score. ([L01](lessons/L01-cis-benchmarks.md#what-a-cis-benchmark-is))
 - **collection** - The unit in which modules, plugins and roles are shipped, for example `ansible.posix` or `community.general`. Its name is the first part of the FQCN. ([L05](lessons/L05-kernel-modules-and-sysctl.md#collections-where-ansibleposixsysctl-comes-from))
 - **compliance report** - The per-host results of an audit, collected into one document (in the lab JSON and Markdown) that shows which control passes where. ([L10](lessons/L10-compliance-reporting.md#from-per-host-results-to-one-report))
+- **ComplianceAsCode** - The project that writes rules, tests and fixes for many distributions and builds the content of the SCAP Security Guide (SSG) from them. ([L22](lessons/L22-complianceascode-and-tailoring.md#the-sources-rule-control-file-profile-product))
 - **control (lab catalogue)** - One entry of `cis-catalogue/controls.yml`: a CIS section the lab automates, with its level, platforms and exercises. ([L01](lessons/L01-cis-benchmarks.md#the-lab-catalogue-controlsyml-and-metayml))
+- **control file** - In ComplianceAsCode: a YAML file that maps the recommendations of a benchmark to rules, values and levels. Profiles select from it. ([L22](lessons/L22-complianceascode-and-tailoring.md#the-sources-rule-control-file-profile-product))
 - **control node** - The machine on which Ansible runs and from which it connects to the targets - in the lab the `control` container. ([L00](lessons/L00-lab-and-ansible-basics.md#the-lab-one-control-node-eight-targets))
+- **CPE** - Common Platform Enumeration: names for operating systems and software, e.g. `cpe:/o:debian:debian_linux:13`. OpenSCAP uses them to decide whether content fits a host. ([L21](lessons/L21-scanning-with-openscap.md#why-a-rule-is-notapplicable))
 - **cron** - The daemon that runs recurring jobs from the crontabs, `/etc/crontab`, `/etc/cron.d` and the periodic directories. It ignores files whose owner or mode it does not accept. ([L06](lessons/L06-job-schedulers.md#where-jobs-come-from-and-whose-authority-they-run-under))
 - **custom facts** - Files in `/etc/ansible/facts.d/*.fact` on a target: static JSON or INI, or an executable that prints JSON. They appear under `ansible_local`. ([L10](lessons/L10-compliance-reporting.md#custom-facts-hosts-that-describe-themselves))
 - **custom stats (`set_stats`)** - Data that a play hands to the end of the run with `ansible.builtin.set_stats`, per host or for the run; a callback reads it in `stats.custom`. With `aggregate: true` numbers of two calls are added. ([L19](lessons/L19-own-plugins.md#handing-data-to-the-end-of-the-run-set_stats))
 
 ## D
 
+- **data stream** - One XML file that holds the checklist, the tests and the platform names of a SCAP content, e.g. `ssg-debian13-ds.xml`. ([L21](lessons/L21-scanning-with-openscap.md#what-a-scanner-needs-engine-and-content))
 - **dead-man switch** - A timed job that undoes a risky change unless you confirm it in time. If the change cuts your connection, the host repairs itself. ([L13](lessons/L13-host-firewall-nftables.md#a-change-you-may-not-survive-the-dead-man-switch))
 - **default driver (Molecule)** - Molecule's only built-in driver. With `managed: false` it creates and destroys nothing: the scenario runs against the hosts of an inventory you pass. ([L18](lessons/L18-testing-roles.md#molecule-scenarios-and-sequences))
 - **`defaults/` and `vars/`** - Two variable directories of a role: `defaults/` has the lowest precedence and is the interface for users, `vars/` has a high precedence and holds internal data. ([L07](lessons/L07-roles-tags-project-structure.md#defaults-and-vars-an-interface-and-internal-data))
@@ -144,6 +150,11 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 - **`no_log`** - Hides a task's arguments and result from the output. It does not stop a secret that a template writes into a file. ([L12](lessons/L12-secrets-with-ansible-vault.md#no_log-what-it-hides-and-what-it-does-not))
 - **NTS** - Network Time Security: authenticates the answers of a time server with TLS-derived keys, so a forged server cannot shift the clock. chrony supports it; Ubuntu enables it by default since 25.10. ([L17](lessons/L17-what-containers-cannot-show.md#time-synchronisation))
 
+## O
+
+- **OpenSCAP** - Open-source scanner for SCAP content; the command is `oscap`. It evaluates rules, writes results and reports, and generates fixes. ([L21](lessons/L21-scanning-with-openscap.md#what-a-scanner-needs-engine-and-content))
+- **OVAL** - Open Vulnerability and Assessment Language: the format of the technical tests in a data stream - which file, package or value is checked. ([L21](lessons/L21-scanning-with-openscap.md#what-a-scanner-needs-engine-and-content))
+
 ## P
 
 - **PAM** - Pluggable Authentication Modules: per service a stack of modules with a type (`auth`, `account`, `password`, `session`) and a control (`required`, `sufficient`, ...). ([L08](lessons/L08-accounts-and-pam.md#pam-types-controls-and-who-writes-the-stack))
@@ -169,6 +180,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 ## S
 
 - **salt** - A random value mixed into a password hash so that equal passwords give different hashes. A fixed salt makes `password_hash` idempotent. ([L12](lessons/L12-secrets-with-ansible-vault.md#hashing-a-password-salt-and-idempotency))
+- **SCAP** - Security Content Automation Protocol: the NIST family of formats for automated checks, among them XCCDF, OVAL and CPE. ([L21](lessons/L21-scanning-with-openscap.md#what-a-scanner-needs-engine-and-content))
 - **scenario (Molecule)** - A directory `molecule/<name>/` with `molecule.yml`, `converge.yml` and the tests; `molecule test -s <name>` runs it. ([L18](lessons/L18-testing-roles.md#molecule-scenarios-and-sequences))
 - **secret masking** - Since ansible-core 2.22 Ansible registers values it knows to be secret (vault values, the vault password, sensitive module options) and prints every occurrence as `$REDACTED$`. A changed copy, such as a `b64encode` of the value, is not masked. ([L12](lessons/L12-secrets-with-ansible-vault.md#no_log-what-it-hides-and-what-it-does-not))
 - **`serial`** - Play keyword: runs the play in batches - a number, a percentage or a list such as `[1, "50%", "100%"]`. ([L14](lessons/L14-production-rollout.md#batches-batch-lists-and-the-check-after-each-batch))
@@ -185,6 +197,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 ## T
 
 - **tag** - A label on tasks, blocks or roles; `--tags` and `--skip-tags` choose what runs. `always` and `never` are special. ([L07](lessons/L07-roles-tags-project-structure.md#tags-choosing-what-runs))
+- **tailoring** - A small XML file with a profile that extends a profile of a data stream: rules on or off, other values. The content itself stays unchanged. ([L22](lessons/L22-complianceascode-and-tailoring.md#tailoring-a-small-file-next-to-the-content))
 - **target** - A host Ansible manages (managed node). The lab has eight: debian, ubuntu, rocky, alma, fedora, opensuse, arch, alpine. ([L00](lessons/L00-lab-and-ansible-basics.md#the-lab-one-control-node-eight-targets))
 - **template** - `ansible.builtin.template` renders a Jinja2 file with the variables of the host and writes the result to the target. ([L04](lessons/L04-platform-differences-as-data.md#templates-files-rendered-from-variables))
 - **test oracle** - Where the expected value of a test comes from. It must not be the code under test: a test that reads a role's own variables passes on every wrong value in them. ([L18](lessons/L18-testing-roles.md#expected-values-and-tests-that-can-fail))
@@ -208,3 +221,7 @@ lesson section that explains it in depth. In the lab, `lab lesson <n>` opens a l
 
 - **`wait_for_connection`** - Waits until a host answers again - after a change that may have broken the connection. ([L13](lessons/L13-host-firewall-nftables.md#a-change-you-may-not-survive-the-dead-man-switch))
 - **`when`** - A condition on a task; the task is skipped when it is false. On a looped task it is evaluated per item. ([L02](lessons/L02-safe-changes.md#conditionals-skip-what-does-not-apply))
+
+## X
+
+- **XCCDF** - Extensible Configuration Checklist Description Format: the checklist in a data stream with rules, values and profiles, and also the format of the results. ([L21](lessons/L21-scanning-with-openscap.md#what-a-scanner-needs-engine-and-content))

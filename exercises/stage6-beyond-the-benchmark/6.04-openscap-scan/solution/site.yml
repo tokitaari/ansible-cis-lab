@@ -1,0 +1,127 @@
+---
+# Solution 6.04 - scan with OpenSCAP, fetch the results, summarise them per host.
+# Packages, data stream and profile differ per host: they are data, the tasks are the same.
+- name: Exercise 6.04 - Scan with OpenSCAP
+  hosts: debian:ubuntu:fedora:rocky
+  gather_facts: false
+  become: true
+  vars:
+    scan_out: "{{ lookup('ansible.builtin.env', 'LAB_WORK_DIR') | default('/lab/work', true) }}/6.04"
+    scan_dir: /var/tmp/lab-openscap
+    scan_hosts:
+      debian:
+        packages: [openscap-scanner]
+        push: /opt/cac/ds/ssg-debian13-ds.xml
+        datastream: "{{ scan_dir }}/ssg-debian13-ds.xml"
+        profile: xccdf_org.ssgproject.content_profile_cis_level1_server
+      ubuntu:
+        packages: [openscap-scanner]
+        push: /opt/cac/ds/ssg-ubuntu2604-ds.xml
+        datastream: "{{ scan_dir }}/ssg-ubuntu2604-ds.xml"
+        profile: xccdf_org.ssgproject.content_profile_cis_level1_server
+      fedora:
+        packages: [openscap-scanner, scap-security-guide]
+        datastream: /usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml
+        profile: xccdf_org.ssgproject.content_profile_cis_server_l1
+      rocky:
+        packages: [openscap-scanner, scap-security-guide]
+        datastream: /usr/share/xml/scap/ssg/content/ssg-rl10-ds.xml
+        profile: xccdf_org.ssgproject.content_profile_cis_server_l1
+    scan: "{{ scan_hosts[inventory_hostname] }}"
+    scan_profile: "{{ scan.profile }}"
+  tasks:
+    - name: Look for apt package lists (the images ship without them)
+      ansible.builtin.find:
+        paths: /var/lib/apt/lists
+        patterns: "*_Packages*"
+      register: scan_apt_lists
+      when: "'debian_family' in group_names"
+
+    - name: Refresh the package index
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: "{{ 0 if scan_apt_lists.matched == 0 else 86400 }}"
+      changed_when: false
+      check_mode: false
+      when: "'debian_family' in group_names"
+
+    - name: Install the scanner and, where a package has it, the content
+      ansible.builtin.package:
+        name: "{{ scan.packages }}"
+        state: present
+
+    - name: Create the scan directory (reports show weaknesses - root only)
+      ansible.builtin.file:
+        path: "{{ scan_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Push the data stream that no package delivers
+      ansible.builtin.copy:
+        src: "{{ scan.push }}"
+        dest: "{{ scan.datastream }}"
+        owner: root
+        group: root
+        mode: "0600"
+      when: scan.push is defined
+
+    - name: Scan (0 = no rule failed, 2 = at least one failed, 1 = the scan itself failed)
+      ansible.builtin.command:
+        argv:
+          - oscap
+          - xccdf
+          - eval
+          - --profile
+          - "{{ scan_profile }}"
+          - --results
+          - "{{ scan_dir }}/results.xml"
+          - --report
+          - "{{ scan_dir }}/report.html"
+          - "{{ scan.datastream }}"
+      register: scan_run
+      check_mode: false
+      changed_when: false
+      failed_when: scan_run.rc not in [0, 2]
+
+    - name: Fetch the results and the report
+      ansible.builtin.fetch:
+        src: "{{ scan_dir }}/{{ item.src }}"
+        dest: "{{ scan_out }}/reports/{{ inventory_hostname }}{{ item.suffix }}"
+        flat: true
+      changed_when: false
+      loop:
+        - {src: results.xml, suffix: -results.xml}
+        - {src: report.html, suffix: .html}
+      loop_control:
+        label: "{{ item.src }}"
+
+    - name: Count the results per state
+      ansible.builtin.set_fact:
+        scan_counts: >-
+          {{ scan_run.stdout | regex_findall('^Result\s+(\w+)', multiline=True)
+             | community.general.counter }}
+
+    - name: Judge the host - no evaluated rule is no result, not a pass
+      ansible.builtin.set_fact:
+        scan_summary:
+          profile: "{{ scan_profile }}"
+          counts: "{{ scan_counts }}"
+          evaluated: "{{ scan_evaluated }}"
+          verdict: >-
+            {{ 'no-result' if scan_evaluated | int == 0
+               else 'pass' if scan_evaluated | int == scan_counts['pass'] | default(0) | int else 'fail' }}
+      vars:
+        scan_evaluated: "{{ ['pass', 'fail', 'error', 'unknown'] | map('extract', scan_counts) | select('defined') | sum }}"
+
+    - name: Write the summary of all hosts
+      ansible.builtin.copy:
+        content: >-
+          {{ dict(ansible_play_hosts | zip(ansible_play_hosts | map('extract', hostvars, 'scan_summary')))
+             | to_nice_json }}
+        dest: "{{ scan_out }}/summary.json"
+        mode: "0644"
+      delegate_to: localhost
+      become: false
+      run_once: true

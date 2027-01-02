@@ -1,0 +1,25 @@
+---
+id: '6.05'
+slug: tailored-profile
+stage: 6
+stage_name: Stage 6 - Beyond the benchmark
+stage_name_de: Stufe 6 - Über den Benchmark hinaus
+title:
+  en: 'Tailoring: your own profile with documented deviations'
+  de: 'Tailoring: ein eigenes Profil mit dokumentierten Abweichungen'
+difficulty: 4
+minutes: 75
+cis:
+  section: '-'
+  level: '-'
+hosts: debian:ubuntu:fedora
+requires:
+- '6.04'
+concepts:
+- ComplianceAsCode
+- XCCDF tailoring
+- documented deviations
+- refine-value
+- generated remediation
+idempotency: true
+solve: ansible-playbook site.yml

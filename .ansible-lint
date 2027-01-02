@@ -9,6 +9,7 @@ exclude_paths:
   - exercises/_common/
   - exercises/**/starter/
 kinds:
+  - vars: "exercises/**/solution/deviations.yml"   # 6.05: a vars file next to the playbook
   - vars: "**/vault.yml"
   - execution-environment: "**/execution-environment.yml"
   - playbook: "**/solution/*.yml"

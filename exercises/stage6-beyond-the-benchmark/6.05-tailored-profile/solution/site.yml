@@ -1,0 +1,146 @@
+---
+# Solution 6.05 - scan with a tailored profile and export the remediation for review.
+# The scan is that of 6.04. New: the tailoring file from deviations.yml, a check that oscap
+# ignored nothing, and a playbook with the fixes of the failed rules - written, never run.
+- name: Exercise 6.05 - Scan with a tailored profile
+  hosts: debian:ubuntu:fedora
+  gather_facts: false
+  become: true
+  vars_files:
+    - deviations.yml
+  vars:
+    scan_out: "{{ lookup('ansible.builtin.env', 'LAB_WORK_DIR') | default('/lab/work', true) }}/6.05"
+    scan_dir: /var/tmp/lab-openscap
+    scan_hosts:
+      debian:
+        packages: [openscap-scanner]
+        push: /opt/cac/ds/ssg-debian13-ds.xml
+        datastream: "{{ scan_dir }}/ssg-debian13-ds.xml"
+        profile: xccdf_org.ssgproject.content_profile_cis_level1_server
+      ubuntu:
+        packages: [openscap-scanner]
+        push: /opt/cac/ds/ssg-ubuntu2604-ds.xml
+        datastream: "{{ scan_dir }}/ssg-ubuntu2604-ds.xml"
+        profile: xccdf_org.ssgproject.content_profile_cis_level1_server
+      fedora:
+        packages: [openscap-scanner, scap-security-guide]
+        datastream: /usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml
+        profile: xccdf_org.ssgproject.content_profile_cis_server_l1
+    scan: "{{ scan_hosts[inventory_hostname] }}"
+    scan_profile: xccdf_org.ssgproject.content_profile_lab_cis_l1
+  tasks:
+    - name: Look for apt package lists (the images ship without them)
+      ansible.builtin.find:
+        paths: /var/lib/apt/lists
+        patterns: "*_Packages*"
+      register: scan_apt_lists
+      when: "'debian_family' in group_names"
+
+    - name: Refresh the package index
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: "{{ 0 if scan_apt_lists.matched == 0 else 86400 }}"
+      changed_when: false
+      check_mode: false
+      when: "'debian_family' in group_names"
+
+    - name: Install the scanner and, where a package has it, the content
+      ansible.builtin.package:
+        name: "{{ scan.packages }}"
+        state: present
+
+    - name: Create the scan directory (reports show weaknesses - root only)
+      ansible.builtin.file:
+        path: "{{ scan_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Push the data stream that no package delivers
+      ansible.builtin.copy:
+        src: "{{ scan.push }}"
+        dest: "{{ scan.datastream }}"
+        owner: root
+        group: root
+        mode: "0600"
+      when: scan.push is defined
+
+    - name: Create the directory for the tailoring files
+      ansible.builtin.file:
+        path: "{{ scan_out }}/tailoring"
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Write the tailoring file, kept on the control node for the auditor
+      ansible.builtin.template:
+        src: tailoring.xml.j2
+        dest: "{{ scan_out }}/tailoring/{{ inventory_hostname }}.xml"
+        mode: "0644"
+      delegate_to: localhost
+      become: false
+
+    - name: Copy the tailoring file to the host
+      ansible.builtin.copy:
+        src: "{{ scan_out }}/tailoring/{{ inventory_hostname }}.xml"
+        dest: "{{ scan_dir }}/tailoring.xml"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Scan (0 = no rule failed, 2 = at least one failed, 1 = the scan itself failed)
+      ansible.builtin.command:
+        argv:
+          - oscap
+          - xccdf
+          - eval
+          - --tailoring-file
+          - "{{ scan_dir }}/tailoring.xml"
+          - --profile
+          - "{{ scan_profile }}"
+          - --results
+          - "{{ scan_dir }}/results.xml"
+          - --report
+          - "{{ scan_dir }}/report.html"
+          - "{{ scan.datastream }}"
+      register: scan_run
+      check_mode: false
+      changed_when: false
+      failed_when: >-
+        scan_run.rc not in [0, 2] or 'does not exist in Benchmark' in scan_run.stderr
+        or 'Invalid selector' in scan_run.stderr
+
+    - name: Generate a playbook with the fixes of the failed rules (for review, not to run)
+      ansible.builtin.command:
+        argv:
+          - oscap
+          - xccdf
+          - generate
+          - fix
+          - --fix-type
+          - ansible
+          - --tailoring-file
+          - "{{ scan_dir }}/tailoring.xml"
+          - --result-id
+          - ""
+          - --output
+          - "{{ scan_dir }}/remediation.yml"
+          - "{{ scan_dir }}/results.xml"
+      check_mode: false
+      changed_when: false
+
+    - name: Fetch the results, the report and the remediation
+      ansible.builtin.fetch:
+        src: "{{ scan_dir }}/{{ item.src }}"
+        dest: "{{ scan_out }}/{{ item.dir }}/{{ inventory_hostname }}{{ item.suffix }}"
+        flat: true
+      changed_when: false
+      loop:
+        - {src: results.xml, dir: reports, suffix: -results.xml}
+        - {src: report.html, dir: reports, suffix: .html}
+        - {src: remediation.yml, dir: remediation, suffix: .yml}
+      loop_control:
+        label: "{{ item.src }}"
