@@ -63,11 +63,12 @@ tr -d '\r' < scan.txt | grep '^Result' | sort | uniq -c
 
 | Exit code | Meaning |
 |---|---|
-| 0 | the scan ran, and no selected rule failed |
-| 2 | the scan ran, and at least one rule failed |
+| 0 | the scan ran, and no rule ended with `fail`, `error` or `unknown` |
+| 2 | the scan ran, and at least one rule ended with `fail`, `error` or `unknown` |
 | 1 | the scan did not run: unknown profile, unreadable file |
 
-Here it is 2. This scan runs as your user, not as root. Some tests cannot read what they need then, so
+So 2 is not yet a finding: whether a rule failed or its test broke is only in the results. The code
+here is 2. This scan runs as your user, not as root. Some tests cannot read what they need then, so
 a real scan runs with `become`. For one question, one rule is enough:
 
 ```bash
@@ -94,11 +95,11 @@ In a playbook 2 must not stop the play, and 1 must. The same rule from Ansible:
           - /opt/cac/ds/ssg-debian13-ds.xml
       register: shadow_scan
       changed_when: false
-      failed_when: shadow_scan.rc == 1   # 2 is a finding, not a broken scan
+      failed_when: shadow_scan.rc == 1   # 2 = look at the results, the scan itself ran
 
-    - name: Show the finding
+    - name: Show the result
       ansible.builtin.debug:
-        msg: "{{ 'finding' if shadow_scan.rc == 2 else 'no finding' }}"
+        msg: "{{ shadow_scan.stdout | regex_findall('^Result\\s+(\\w+)', multiline=True) | first }}"
 ```
 
 The module `command` calls every exit code but 0 a failure; `failed_when` replaces that judgement.
@@ -205,7 +206,7 @@ content evaluates no rule at all; exercise 6.04 uses that host for exactly this 
 | A green scan on a badly configured host | every rule is `notapplicable`, exit code 0 | count the evaluated rules; compare `oscap info` with `/etc/os-release` |
 | `No profile matching suffix ... was found` | the profile has another name in this data stream | `oscap info --profiles <file>` |
 | `grep '^Result.*pass'` works, splitting at the tab does not | `oscap` writes a carriage return after the word `Result` | remove it with `tr -d '\r'`, or read the XML |
-| The Ansible task fails although the scan ran | exit code 2 means findings | `failed_when` on exit code 1 |
+| The Ansible task fails although the scan ran | exit code 2 means `fail`, `error` or `unknown` somewhere | `failed_when` on exit code 1 |
 | Many results are `unknown` or `error` | the scan ran without root | `become: true` |
 | A warning about a remote component | the data stream links to a vulnerability feed | ignore it for a configuration scan |
 | Another number of rules than last month | the content was updated | record the content version with the results |

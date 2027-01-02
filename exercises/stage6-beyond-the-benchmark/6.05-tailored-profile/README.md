@@ -37,7 +37,7 @@ selects rules, it cannot make them applicable.
 - [ ] `/lab/work/6.05/deviations.yml` holds the deviations in the variable `deviations`: a list of records, for a rule with `rule`, `selected` and `reason`, for a value with `value`, `selector` and `reason`.
 - [ ] `/lab/work/6.05/site.yml` builds `/lab/work/6.05/tailoring/<host>.xml` from that variable: one profile with the id `xccdf_org.ssgproject.content_profile_lab_cis_l1` that extends the CIS Level 1 server profile of the host (names as in 6.04). Every deviation carries its reason as a `<remark>`, and there is no other deviation.
 - [ ] The play scans debian, ubuntu and fedora with this profile and fetches `reports/<host>-results.xml` and `reports/<host>.html`, as in 6.04.
-- [ ] A deviation that `oscap` ignores - a misspelled rule, for example - fails the play.
+- [ ] A deviation that `oscap` ignores fails the play: a misspelled rule, and also a misspelled value.
 - [ ] `/lab/work/6.05/remediation/<host>.yml` is a playbook that OpenSCAP generated from the results, with fixes for the failed rules only. Your play does not run it.
 - [ ] `lab check 6.05` passes, and a second run reports `changed=0`.
 
@@ -52,7 +52,7 @@ vim deviations.yml templates/tailoring.xml.j2 site.yml
 ansible-playbook site.yml --limit debian
 ansible-playbook site.yml
 less remediation/debian.yml
-lab check 6.05            # a misspelled rule, your site.yml, tailoring, results, remediation (~2 min)
+lab check 6.05            # a misspelled rule and value, your site.yml, tailoring, results, remediation (~2 min)
 ```
 
 Stuck? `lab hint 6.05 1` (gentle) ... `lab hint 6.05 3` (almost the answer).  

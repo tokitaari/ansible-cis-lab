@@ -8,7 +8,7 @@ Do one host by hand before you write a play: `ssh` is not needed, `ansible debia
 
 - Put packages, data stream path and profile of each host into one dictionary and pick the entry with `inventory_hostname`. Only debian and ubuntu need the copy.
 - debian and ubuntu ship without a package index: refresh it first, as in 3.03. `cache_valid_time` alone does not help on a fresh image.
-- Exit codes of `oscap xccdf eval`: 0 = no selected rule failed, 2 = at least one failed, 1 = the scan itself failed. `command` treats everything but 0 as an error.
+- Exit codes of `oscap xccdf eval`: 0 = no rule ended with `fail`, `error` or `unknown`, 2 = at least one did, 1 = the scan itself failed. `command` treats everything but 0 as an error.
 - The scan writes the same files every time and changes no setting: `changed_when: false` on the scan and on the `fetch` tasks. `flat: true` gives you the file names of the requirements.
 - Count from `scan_run.stdout`, not from `stdout_lines`: `oscap` writes `Result`, a carriage return, a tab and then the state, and Ansible splits lines at the carriage return too. `\s+` in a regular expression covers all of it.
 - `community.general.counter` turns a list into a dictionary of counts. A state that does not occur is not a key - use `default(0)`.

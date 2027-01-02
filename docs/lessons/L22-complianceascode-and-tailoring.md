@@ -44,14 +44,14 @@ cat /opt/cac/REVISION
 cd /opt/cac/content
 ls products/debian13/profiles
 cat products/debian13/profiles/cis_level1_server.profile
-grep -n -A 12 'id: 5.4.3.3' controls/cis_debian13.yml
+grep -n -A 9 'id: 7.1.5' controls/cis_debian13.yml
 less linux_os/guide/system/permissions/files/permissions_important_account_files/file_permissions_etc_shadow/rule.yml
 ```
 
 The profile has one line of selection: `cis_debian13:all:l1_server`, everything of level `l1_server` in
-the control file. The control file lists the rules of a recommendation, and sets values where the
-benchmark wants a certain one: `var_accounts_user_umask=027`. The last file shows a rule without a test of
-its own: `template: file_permissions` with the path and the mode per product. From this one block the
+the control file. The control file lists the rules of a recommendation, here 7.1.5 with three rules about
+`/etc/shadow`. Where the benchmark wants a certain value, it stands there too, e.g.
+`var_accounts_user_umask=027` in 5.4.3.3. The last file is the third rule of 7.1.5. It has no test of its own: `template: file_permissions` with the path and the mode per product. From this one block the
 build makes an OVAL test, a shell fix and an Ansible task.
 
 `{{%` and `{{{` are Jinja with other delimiters, evaluated when the content is *built*. So they do not
@@ -268,7 +268,7 @@ Start an exercise with `lab start <id>`; `lab show <id>` prints its README.
 
    <details><summary>Answer</summary>
 
-   No. Ignored deviations do not change the exit code, and 2 only says that some rule failed. Look into the
+   No. Ignored deviations do not change the exit code, and 2 only says that some rule did not pass. Look into the
    results: a dropped rule is `notselected`, a changed value is in `set-value`.
 
    </details>

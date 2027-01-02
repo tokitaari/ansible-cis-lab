@@ -4,8 +4,10 @@
 `lab check 6.05` führt `check.sh` aus; danach lässt `lab` dein `site.yml` noch einmal mit `--check`
 laufen und erwartet `changed=0` (`idempotency: true`).
 
-1. **Eine falsch geschriebene Abweichung:** Der Check überschreibt `deviations` mit einer Regel, die
-   es nicht gibt, `use_pam_wheel_group_for_sudo`, und startet dein Play auf debian. Es muss scheitern.
+1. **Zwei falsch geschriebene Abweichungen:** Der Check überschreibt `deviations` und startet dein Play
+   auf debian, einmal mit der Regel `use_pam_wheel_group_for_sudo`, einmal mit dem Wert
+   `var_accounts_user_umaks`. Die übrigen Abweichungen bleiben wie verlangt. Beide Läufe müssen
+   scheitern.
 2. **Dein `site.yml`** muss auf allen drei Hosts durchlaufen.
 3. **Die Tailoring-Dateien:** wohlgeformt, ein Profil `lab_cis_l1`, das das richtige Basisprofil
    erweitert, genau die drei Abweichungen mit den richtigen Werten und in jeder ein `<remark>` aus
@@ -13,10 +15,9 @@ laufen und erwartet `changed=0` (`idempotency: true`).
 4. **Die Ergebnisse:** mit deinem Profil gescannt; `use_pam_wheel_group_for_su` ist `notselected`,
    `no_nologin_in_shells` ist `pass` oder `fail`, und der Scan nahm die umask `077`.
 5. **Das Korrektur-Playbook:** Es lässt sich einlesen, seine Tags nennen mindestens eine nicht
-   bestandene Regel und keine, die bestanden oder nicht anwendbar war.
+   bestandene Regel und keine, die bestanden, nicht anwendbar oder abgewählt war.
 
-Nicht geprüft: ob die Begründungen gut sind, ob ein falscher Wertname das Play scheitern lässt (siehe
-unten) und ob jemand die Korrekturen ausgeführt hat.
+Nicht geprüft: ob die Begründungen gut sind und ob jemand die Korrekturen ausgeführt hat.
 
 ### So funktioniert es
 
@@ -44,9 +45,10 @@ Drei Fehler, gemessen mit OpenSCAP 1.4.3. Keiner davon ändert den Exit-Code:
 | unbekannter Wert in `refine-value` oder `set-value` | nichts | der Basiswert bleibt |
 | unbekannter `selector` | `Invalid selector '...' ... Using null value instead.` | die Regel vergleicht mit einem leeren Wert |
 
-Die Musterlösung scheitert bei der ersten und der dritten Meldung. Zur zweiten gibt es keine: Nur die
-Ergebnisse zeigen sie. Eine strenge Pipeline vergleicht die `set-value`-Elemente der Ergebnisse mit
-der eigenen Liste.
+Die Musterlösung scheitert bei der ersten und der dritten Meldung. Zum zweiten Fehler gibt es keine,
+deshalb sucht ein Task nach dem Scan jeden Wert aus `deviations` in den Ergebnissen: Sie führen jeden
+Wert der Inhalte als `set-value` auf, ein unbekannter Name fehlt dort. Er vergleicht den Namen, nicht
+den Inhalt, denn ein Selektor wie `15_minutes` ist nicht der Wert, für den er steht.
 
 #### Von den Ergebnissen zum Playbook
 `generate fix` mit einem Data Stream schreibt Korrekturen für das ganze Profil: 1858 Tasks für CIS

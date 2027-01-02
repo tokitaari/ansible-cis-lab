@@ -64,11 +64,12 @@ tr -d '\r' < scan.txt | grep '^Result' | sort | uniq -c
 
 | Exit-Code | Bedeutung |
 |---|---|
-| 0 | der Scan lief, und keine ausgewählte Regel schlug fehl |
-| 2 | der Scan lief, und mindestens eine Regel schlug fehl |
+| 0 | der Scan lief, und keine Regel endete mit `fail`, `error` oder `unknown` |
+| 2 | der Scan lief, und mindestens eine Regel endete mit `fail`, `error` oder `unknown` |
 | 1 | der Scan lief nicht: unbekanntes Profil, unlesbare Datei |
 
-Hier ist es 2. Dieser Scan läuft als dein Benutzer, nicht als root. Manche Tests können dann nicht
+2 ist also noch kein Befund: Ob eine Regel fehlschlug oder ihr Test scheiterte, steht nur in den
+Ergebnissen. Hier ist der Code 2. Dieser Scan läuft als dein Benutzer, nicht als root. Manche Tests können dann nicht
 lesen, was sie brauchen, ein echter Scan läuft deshalb mit `become`. Für eine Frage genügt eine Regel:
 
 ```bash
@@ -95,11 +96,11 @@ In einem Playbook darf 2 das Play nicht anhalten, 1 muss es. Dieselbe Regel aus 
           - /opt/cac/ds/ssg-debian13-ds.xml
       register: shadow_scan
       changed_when: false
-      failed_when: shadow_scan.rc == 1   # 2 ist ein Befund, kein gescheiterter Scan
+      failed_when: shadow_scan.rc == 1   # 2 = sieh in die Ergebnisse, der Scan selbst lief
 
-    - name: Show the finding
+    - name: Show the result
       ansible.builtin.debug:
-        msg: "{{ 'finding' if shadow_scan.rc == 2 else 'no finding' }}"
+        msg: "{{ shadow_scan.stdout | regex_findall('^Result\\s+(\\w+)', multiline=True) | first }}"
 ```
 
 Das Modul `command` nennt jeden Exit-Code außer 0 einen Fehler; `failed_when` ersetzt dieses Urteil.
@@ -208,7 +209,7 @@ Inhalte aus dem Paket gar keine Regel aus; genau deshalb nutzt Übung 6.04 diese
 | Ein grüner Scan auf einem schlecht konfigurierten Host | jede Regel ist `notapplicable`, Exit-Code 0 | die ausgewerteten Regeln zählen; `oscap info` mit `/etc/os-release` vergleichen |
 | `No profile matching suffix ... was found` | das Profil heißt in diesem Data Stream anders | `oscap info --profiles <datei>` |
 | `grep '^Result.*pass'` klappt, das Trennen am Tabulator nicht | `oscap` schreibt nach dem Wort `Result` einen Wagenrücklauf | mit `tr -d '\r'` entfernen oder das XML lesen |
-| Der Ansible-Task scheitert, obwohl der Scan lief | Exit-Code 2 bedeutet Befunde | `failed_when` auf Exit-Code 1 |
+| Der Ansible-Task scheitert, obwohl der Scan lief | Exit-Code 2 bedeutet irgendwo `fail`, `error` oder `unknown` | `failed_when` auf Exit-Code 1 |
 | Viele Ergebnisse sind `unknown` oder `error` | der Scan lief ohne root | `become: true` |
 | Eine Warnung zu einer entfernten Komponente | der Data Stream verweist auf einen Schwachstellen-Feed | bei einem Konfigurations-Scan ignorieren |
 | Eine andere Zahl von Regeln als im Vormonat | die Inhalte wurden aktualisiert | die Version der Inhalte mit den Ergebnissen festhalten |

@@ -2,7 +2,7 @@
 <xccdf:Tailoring xmlns:xccdf="http://checklists.nist.gov/xccdf/1.2" id="xccdf_lab.example_tailoring_cis-l1">
   <xccdf:version time="2027-01-01T00:00:00">1</xccdf:version>
   <xccdf:Profile id="{{ scan_profile }}" extends="{{ scan.profile }}">
-    <xccdf:title override="true">CIS Level 1 server with the deviations of {{ lab_org_name }}</xccdf:title>
+    <xccdf:title override="true">CIS Level 1 server with the deviations of {{ lab_org_name | e }}</xccdf:title>
 {% for d in deviations if d.rule is defined %}
     <xccdf:select idref="xccdf_org.ssgproject.content_rule_{{ d.rule }}" selected="{{ d.selected | lower }}">
       <xccdf:remark>{{ d.reason | e }}</xccdf:remark>

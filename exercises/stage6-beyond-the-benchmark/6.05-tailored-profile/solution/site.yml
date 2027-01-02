@@ -91,7 +91,7 @@
         group: root
         mode: "0600"
 
-    - name: Scan (0 = no rule failed, 2 = at least one failed, 1 = the scan itself failed)
+    - name: Scan (0 = no fail, error or unknown, 2 = at least one of them, 1 = the scan itself failed)
       ansible.builtin.command:
         argv:
           - oscap
@@ -112,6 +112,19 @@
       failed_when: >-
         scan_run.rc not in [0, 2] or 'does not exist in Benchmark' in scan_run.stderr
         or 'Invalid selector' in scan_run.stderr
+
+    - name: Look for every value in the results (oscap ignores an unknown one without a message)
+      ansible.builtin.command:
+        argv:
+          - grep
+          - -qF
+          - 'set-value idref="xccdf_org.ssgproject.content_value_{{ item.value }}"'
+          - "{{ scan_dir }}/results.xml"
+      check_mode: false
+      changed_when: false
+      loop: "{{ deviations | selectattr('value', 'defined') }}"
+      loop_control:
+        label: "{{ item.value }}"
 
     - name: Generate a playbook with the fixes of the failed rules (for review, not to run)
       ansible.builtin.command:

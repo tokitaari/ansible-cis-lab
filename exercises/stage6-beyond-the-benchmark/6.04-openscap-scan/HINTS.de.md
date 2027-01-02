@@ -8,7 +8,7 @@ Mach einen Host von Hand, bevor du ein Play schreibst: `ssh` brauchst du nicht, 
 
 - Leg Pakete, Pfad des Data Streams und Profil jedes Hosts in ein Dictionary und wähle den Eintrag mit `inventory_hostname`. Nur debian und ubuntu brauchen die Kopie.
 - debian und ubuntu kommen ohne Paketindex: Aktualisiere ihn zuerst, wie in 3.03. `cache_valid_time` allein hilft auf einem frischen Image nicht.
-- Exit-Codes von `oscap xccdf eval`: 0 = keine ausgewählte Regel nicht bestanden, 2 = mindestens eine nicht bestanden, 1 = der Scan selbst ist gescheitert. `command` behandelt alles außer 0 als Fehler.
+- Exit-Codes von `oscap xccdf eval`: 0 = keine Regel endete mit `fail`, `error` oder `unknown`, 2 = mindestens eine, 1 = der Scan selbst ist gescheitert. `command` behandelt alles außer 0 als Fehler.
 - Der Scan schreibt jedes Mal dieselben Dateien und ändert keine Einstellung: `changed_when: false` am Scan und an den `fetch`-Tasks. `flat: true` ergibt die Dateinamen aus den Anforderungen.
 - Zähle aus `scan_run.stdout`, nicht aus `stdout_lines`: `oscap` schreibt `Result`, einen Wagenrücklauf, einen Tabulator und dann den Zustand, und Ansible trennt Zeilen auch am Wagenrücklauf. `\s+` in einem regulären Ausdruck deckt alles ab.
 - `community.general.counter` macht aus einer Liste ein Dictionary mit Anzahlen. Ein Zustand, der nicht vorkommt, ist kein Schlüssel - nimm `default(0)`.

@@ -20,20 +20,36 @@ for f in site.yml deviations.yml; do
 done
 cd "$proj" || exit 1
 
-echo "--- a deviation that oscap ignores must fail the play (debian, a rule that does not exist)"
-cat >"$tmp/typo.yml" <<'EOF'
+echo "--- a deviation that oscap ignores must fail the play (debian, one misspelled name each)"
+# typo <rule D1> <value D3>: all three deviations, so that only the spelling can fail the play
+typo() {
+  cat >"$tmp/typo.yml" <<EOF
 ---
 deviations:
-  - rule: use_pam_wheel_group_for_sudo
+  - rule: $1
     selected: false
-    reason: Check 6.05 - this rule does not exist
+    reason: Check 6.05 - deviation D1 of the exercise
+  - rule: no_nologin_in_shells
+    selected: true
+    reason: Check 6.05 - deviation D2 of the exercise
+  - value: $2
+    selector: "077"
+    reason: Check 6.05 - deviation D3 of the exercise
 EOF
-if ansible-playbook site.yml --limit debian -e "@$tmp/typo.yml" >"$tmp/typo.log" 2>&1; then
+  ansible-playbook site.yml --limit debian -e "@$tmp/typo.yml" >"$tmp/typo.log" 2>&1
+}
+if typo use_pam_wheel_group_for_sudo var_accounts_user_umask; then
   fail "site.yml ends green although the rule 'use_pam_wheel_group_for_sudo' does not exist:"
   echo "      oscap only warns on stderr (does not exist in Benchmark) - make that a failure,"
   echo "      and build the tailoring file from the variable deviations"
 else
-  echo "  ok   the play fails"
+  echo "  ok   a misspelled rule fails the play"
+fi
+if typo use_pam_wheel_group_for_su var_accounts_user_umaks; then
+  fail "site.yml ends green although the value 'var_accounts_user_umaks' does not exist:"
+  echo "      oscap says nothing - look for every value of deviations in the results (set-value)"
+else
+  echo "  ok   a misspelled value fails the play"
 fi
 
 echo "--- your site.yml on all three hosts"
@@ -133,7 +149,7 @@ for host, base in BASE.items():
     tags = {str(tag) for t in tasks for tag in t.get("tags") or []}
     if not tags & failed:
         fail(f"{host}: {fix} fixes none of the {len(failed)} failed rules")
-    extra = sorted(tags & {name for name, state in rules.items() if state in ("pass", "notapplicable")})
+    extra = sorted(tags & {name for name, state in rules.items() if state not in ("fail", "error", "unknown")})
     if extra:
         fail(f"{host}: {fix} also fixes rules that did not fail, e.g. {', '.join(extra[:3])} - "
              "generate it from the results (--result-id), not from the profile")

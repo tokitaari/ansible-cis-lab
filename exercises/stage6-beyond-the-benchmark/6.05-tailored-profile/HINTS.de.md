@@ -11,12 +11,13 @@ Beginne mit der Tailoring-Datei allein. L22 zeigt eine, die `autotailor` geschri
 - Einen Wert änderst du mit `set-value` (der Wert als Text) oder mit `refine-value` (eine der Varianten, die die Inhalte anbieten, gewählt über `selector`). Nur `refine-value` kann ein `<remark>` enthalten. Die umask hat die Selektoren `007`, `022`, `027` und `077`; schreib `"077"` in YAML in Anführungszeichen.
 - Begründungen sind freier Text: `| e` schützt das XML vor `&` und `<`.
 - `oscap` scheitert nicht an einer unbekannten Regel. Es schreibt `... does not exist in Benchmark and it will be ignored` nach stderr und macht weiter. Erweitere `failed_when` des Scans um `scan_run.stderr`.
+- Zu einem unbekannten Wert gibt es gar keine Meldung. Die Ergebnisdatei zeigt ihn: Jeder Wert der Inhalte steht dort als `<set-value idref="...">`, ein unbekannter nicht. Such nach dem Scan jeden Wert aus `deviations`.
 - `oscap xccdf generate fix --fix-type ansible` liest entweder einen Data Stream (Korrekturen für das ganze Profil) oder eine Ergebnisdatei (`--result-id ""`, Korrekturen für die nicht bestandenen Regeln). Die Tailoring-Datei braucht es in beiden Fällen.
 - Die Tailoring-Datei muss auf dem Control-Node *und* auf dem Host liegen: ein `template`-Task mit `delegate_to: localhost`, danach `copy`.
 
 ## Hinweis 3
 
-Gerüste - fülle jedes `...` aus. In `site.yml` kommen `vars_files: [deviations.yml]` dazu und rund um den Scan aus 6.04: Template, Kopie, zwei weitere Argumente für den Scan, das strengere `failed_when`, `generate fix` und eine weitere Datei zum Holen.
+Gerüste - fülle jedes `...` aus. In `site.yml` kommen `vars_files: [deviations.yml]` dazu und rund um den Scan aus 6.04: Template, Kopie, zwei weitere Argumente für den Scan, das strengere `failed_when`, ein Task, der jeden Wert in den Ergebnissen sucht, `generate fix` und eine weitere Datei zum Holen.
 
 ```yaml
 ---

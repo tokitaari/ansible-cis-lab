@@ -37,7 +37,7 @@ Tailoring-Datei wählt Regeln aus, anwendbar machen kann sie keine.
 - [ ] `/lab/work/6.05/deviations.yml` enthält die Abweichungen in der Variable `deviations`: eine Liste von Datensätzen, für eine Regel mit `rule`, `selected` und `reason`, für einen Wert mit `value`, `selector` und `reason`.
 - [ ] `/lab/work/6.05/site.yml` erzeugt aus dieser Variable `/lab/work/6.05/tailoring/<host>.xml`: ein Profil mit der ID `xccdf_org.ssgproject.content_profile_lab_cis_l1`, das das CIS-Profil Level 1 Server des Hosts erweitert (Namen wie in 6.04). Jede Abweichung trägt ihre Begründung als `<remark>`, und eine weitere Abweichung gibt es nicht.
 - [ ] Das Play scannt debian, ubuntu und fedora mit diesem Profil und holt `reports/<host>-results.xml` und `reports/<host>.html`, wie in 6.04.
-- [ ] Eine Abweichung, die `oscap` ignoriert - etwa eine falsch geschriebene Regel -, lässt das Play scheitern.
+- [ ] Eine Abweichung, die `oscap` ignoriert, lässt das Play scheitern: eine falsch geschriebene Regel und auch ein falsch geschriebener Wert.
 - [ ] `/lab/work/6.05/remediation/<host>.yml` ist ein Playbook, das OpenSCAP aus den Ergebnissen erzeugt hat, mit Korrekturen nur für die nicht bestandenen Regeln. Dein Play führt es nicht aus.
 - [ ] `lab check 6.05` ist erfolgreich, und ein zweiter Lauf meldet `changed=0`.
 
@@ -52,7 +52,7 @@ vim deviations.yml templates/tailoring.xml.j2 site.yml
 ansible-playbook site.yml --limit debian
 ansible-playbook site.yml
 less remediation/debian.yml
-lab check 6.05            # eine falsch geschriebene Regel, dein site.yml, Tailoring, Ergebnisse, Korrekturen (~2 Min.)
+lab check 6.05            # Tippfehler in Regel und Wert, dein site.yml, Tailoring, Ergebnisse, Korrekturen (~2 Min.)
 ```
 
 Hängst du fest? `lab hint 6.05 1` (sanft) ... `lab hint 6.05 3` (fast die Lösung).  

@@ -67,7 +67,7 @@
         mode: "0600"
       when: scan.push is defined
 
-    - name: Scan (0 = no rule failed, 2 = at least one failed, 1 = the scan itself failed)
+    - name: Scan (0 = no fail, error or unknown, 2 = at least one of them, 1 = the scan itself failed)
       ansible.builtin.command:
         argv:
           - oscap

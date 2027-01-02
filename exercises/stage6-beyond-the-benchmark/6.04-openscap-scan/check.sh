@@ -44,6 +44,8 @@ X = "{http://checklists.nist.gov/xccdf/1.2}"
 PRE = "xccdf_org.ssgproject.content_profile_"
 WANT = {"debian": PRE + "cis_level1_server", "ubuntu": PRE + "cis_level1_server",
         "fedora": PRE + "cis_server_l1", "rocky": PRE + "cis_server_l1"}
+# debian and ubuntu share the profile id: the benchmark tells whose data stream it was
+BENCH = {"debian": "DEBIAN-13", "ubuntu": "UBUNTU_26-04", "fedora": "FEDORA"}
 bad = 0
 def fail(msg):
     global bad
@@ -68,13 +70,17 @@ for host, profile in WANT.items():
     if not os.path.isfile(res):
         continue
     try:
-        result = next(ET.parse(res).iter(X + "TestResult"))
+        root = ET.parse(res).getroot()
+        result = next(root.iter(X + "TestResult"))
     except (ET.ParseError, StopIteration):
         fail(f"{host}: {res} holds no XCCDF TestResult (oscap ... --results)")
         continue
     got = result.find(X + "profile")
     if got is None or got.get("idref") != profile:
         fail(f"{host}: scanned with {None if got is None else got.get('idref')}, expected {profile}")
+    bench = root.get("id", "").replace("xccdf_org.ssgproject.content_benchmark_", "")
+    if bench != BENCH.get(host, bench):
+        fail(f"{host}: scanned with the content for {bench}, expected {BENCH[host]} - wrong data stream")
     counts = collections.Counter(r.findtext(X + "result") for r in result.iter(X + "rule-result"))
     del counts["notselected"]
     evaluated = sum(counts[s] for s in ("pass", "fail", "error", "unknown"))

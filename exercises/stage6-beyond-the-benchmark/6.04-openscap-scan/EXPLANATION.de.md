@@ -8,7 +8,8 @@ laufen und erwartet `changed=0` (`idempotency: true`).
    muss scheitern. `oscap` endet dort mit Exit-Code 1.
 2. **Dein `site.yml`** muss auf allen vier Hosts durchlaufen, obwohl Regeln nicht bestanden sind.
 3. **Die Dateien:** `reports/<host>-results.xml` und `reports/<host>.html` sind da und stammen aus
-   diesem Lauf; die Ergebnisse enthalten ein `TestResult` des Profils aus der README.
+   diesem Lauf; die Ergebnisse enthalten ein `TestResult` des Profils aus der README. Auf debian,
+   ubuntu und fedora muss der Benchmark der des Hosts sein, vertauschte Data Streams fallen also auf.
 4. **Die Zusammenfassung:** Der Check zählt die `rule-result`-Elemente der geholten Ergebnisse
    selbst und vergleicht `profile`, `counts`, `evaluated` und `verdict` je Host. Im Check steht keine
    erwartete Zahl, neuere Inhalte oder ein gehärteter Host stören ihn also nicht.
@@ -18,10 +19,11 @@ Nicht geprüft: die Dateirechte auf den Hosts und ob die Unterschiede der Hosts 
 ### So funktioniert es
 
 #### Drei Exit-Codes
-`oscap xccdf eval` endet mit 0, wenn keine ausgewählte Regel durchfiel, mit 2, wenn mindestens eine
-durchfiel, und mit 1, wenn der Scan nicht laufen konnte: unbekanntes Profil, unlesbarer Data
-Stream. `command` nennt alles außer 0 einen Fehler, das Play hält also am ersten Host mit einem
-Befund an. Der umgekehrte Fehler ist schlimmer: `failed_when: false` verschluckt auch die 1, und auf
+`oscap xccdf eval` endet mit 0, wenn keine Regel mit `fail`, `error` oder `unknown` endete, mit 2,
+wenn mindestens eine das tat, und mit 1, wenn der Scan nicht laufen konnte: unbekanntes Profil,
+unlesbarer Data Stream. 2 kann also auch heißen, dass ein Test gescheitert ist; nur die Anzahlen
+zeigen es. `command` nennt alles außer 0 einen Fehler, das Play hält also am ersten Host mit einer 2
+an. Der umgekehrte Fehler ist schlimmer: `failed_when: false` verschluckt auch die 1, und auf
 dem Host liegen dann die Ergebnisse des letzten Scans, der funktioniert hat.
 `failed_when: scan_run.rc not in [0, 2]` trennt die beiden Fälle.
 

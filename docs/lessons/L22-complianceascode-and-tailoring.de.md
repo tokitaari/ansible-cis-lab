@@ -44,13 +44,15 @@ cat /opt/cac/REVISION
 cd /opt/cac/content
 ls products/debian13/profiles
 cat products/debian13/profiles/cis_level1_server.profile
-grep -n -A 12 'id: 5.4.3.3' controls/cis_debian13.yml
+grep -n -A 9 'id: 7.1.5' controls/cis_debian13.yml
 less linux_os/guide/system/permissions/files/permissions_important_account_files/file_permissions_etc_shadow/rule.yml
 ```
 
 Das Profil hat eine einzige Auswahlzeile: `cis_debian13:all:l1_server`, alles vom Level `l1_server` aus der
-Control-Datei. Die Control-Datei nennt die Regeln einer Empfehlung und setzt Werte, wo der Benchmark einen
-bestimmten verlangt: `var_accounts_user_umask=027`. Die letzte Datei zeigt eine Regel ohne eigenen Test:
+Control-Datei. Die Control-Datei nennt die Regeln einer Empfehlung, hier 7.1.5 mit drei Regeln zu
+`/etc/shadow`. Verlangt der Benchmark einen bestimmten Wert, steht er ebenfalls dort, z. B.
+`var_accounts_user_umask=027` in 5.4.3.3. Die letzte Datei ist die dritte Regel von 7.1.5. Sie hat keinen
+eigenen Test:
 `template: file_permissions` mit dem Pfad und dem Modus je Produkt. Aus diesem einen Block macht der Build
 einen OVAL-Test, eine Shell-Korrektur und einen Ansible-Task.
 
@@ -270,7 +272,7 @@ Starte eine Übung mit `lab start <id>`; `lab show <id>` gibt ihre README aus.
 
    <details><summary>Antwort</summary>
 
-   Nein. Ignorierte Abweichungen ändern den Exit-Code nicht, und 2 sagt nur, dass irgendeine Regel fehlschlug.
+   Nein. Ignorierte Abweichungen ändern den Exit-Code nicht, und 2 sagt nur, dass irgendeine Regel nicht bestanden ist.
    Sieh in die Ergebnisse: Eine weggelassene Regel ist `notselected`, ein geänderter Wert steht in `set-value`.
 
    </details>

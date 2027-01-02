@@ -4,8 +4,9 @@
 `lab check 6.05` runs `check.sh`; then `lab` runs your `site.yml` once more with `--check` and
 expects `changed=0` (`idempotency: true`).
 
-1. **A misspelled deviation:** the check overrides `deviations` with a rule that does not exist,
-   `use_pam_wheel_group_for_sudo`, and runs your play on debian. It must fail.
+1. **Two misspelled deviations:** the check overrides `deviations` and runs your play on debian, once
+   with the rule `use_pam_wheel_group_for_sudo`, once with the value `var_accounts_user_umaks`. The
+   other deviations stay as required. Both runs must fail.
 2. **Your `site.yml`** on all three hosts must succeed.
 3. **The tailoring files:** well-formed, one profile `lab_cis_l1` that extends the right base profile,
    exactly the three deviations with the right values, and a `<remark>` of at least three words in
@@ -13,10 +14,9 @@ expects `changed=0` (`idempotency: true`).
 4. **The results:** scanned with your profile; `use_pam_wheel_group_for_su` is `notselected`,
    `no_nologin_in_shells` is `pass` or `fail`, and the scan used the umask `077`.
 5. **The remediation playbook:** it parses, its tags name at least one failed rule and no rule that
-   passed or was not applicable.
+   passed, was not applicable or was deselected.
 
-Not checked: whether the reasons are good, whether a wrong value name fails the play (see below), and
-whether somebody ran the remediation.
+Not checked: whether the reasons are good, and whether somebody ran the remediation.
 
 ### How it works
 
@@ -44,8 +44,10 @@ Three mistakes, measured with OpenSCAP 1.4.3. None of them changes the exit code
 | unknown value in `refine-value` or `set-value` | nothing | the base value stays |
 | unknown `selector` | `Invalid selector '...' ... Using null value instead.` | the rule compares with an empty value |
 
-The reference fails on the first and the third message. The second has no message: only the results show
-it. A strict pipeline compares the `set-value` elements of the results with its own list.
+The reference fails on the first and the third message. The second has none, so a task after the scan
+looks for every value of `deviations` in the results: they list each value of the content as
+`set-value`, and an unknown name is missing there. It compares the name, not the content, because a
+selector such as `15_minutes` is not the value it stands for.
 
 #### From results to a playbook
 `generate fix` with a data stream writes fixes for the whole profile: 1858 tasks for CIS Level 1 on

@@ -8,7 +8,8 @@ expects `changed=0` (`idempotency: true`).
    `oscap` ends with exit code 1 there.
 2. **Your `site.yml`** on all four hosts must succeed, although rules fail.
 3. **The files:** `reports/<host>-results.xml` and `reports/<host>.html` exist and were written by
-   this run; the results hold a `TestResult` of the profile from the README.
+   this run; the results hold a `TestResult` of the profile from the README. On debian, ubuntu and
+   fedora the benchmark must be the one of the host, so swapped data streams are found.
 4. **The summary:** the check counts the `rule-result` elements of the fetched results itself and
    compares `profile`, `counts`, `evaluated` and `verdict` for every host. No expected number is
    written into the check, so newer content or a hardened host does not break it.
@@ -18,9 +19,10 @@ Not checked: the file modes on the hosts, and whether the host differences are d
 ### How it works
 
 #### Three exit codes
-`oscap xccdf eval` ends with 0 when no selected rule failed, with 2 when at least one did, and
-with 1 when the scan could not run: unknown profile, unreadable data stream. `command` calls
-everything but 0 a failure, so the play stops on the first host with a finding. The opposite
+`oscap xccdf eval` ends with 0 when no rule ended with `fail`, `error` or `unknown`, with 2 when at
+least one did, and with 1 when the scan could not run: unknown profile, unreadable data stream. So 2
+can also mean that a test broke; only the counts tell. `command` calls everything but 0 a failure, so
+the play stops on the first host with a 2. The opposite
 mistake is worse: `failed_when: false` also swallows the 1, and the results on the host are those
 of the last scan that worked. `failed_when: scan_run.rc not in [0, 2]` separates the two.
 

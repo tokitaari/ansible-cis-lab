@@ -11,12 +11,13 @@ Start with the tailoring file alone. L22 shows one that `autotailor` wrote: gene
 - A value can be changed with `set-value` (the value as text) or with `refine-value` (one of the variants the content offers, chosen by `selector`). Only `refine-value` can hold a `<remark>`. The umask has the selectors `007`, `022`, `027` and `077`; write `"077"` in quotes in YAML.
 - Reasons are free text: `| e` protects the XML from `&` and `<`.
 - `oscap` does not fail on an unknown rule. It writes `... does not exist in Benchmark and it will be ignored` to stderr and goes on. Extend `failed_when` of the scan with `scan_run.stderr`.
+- An unknown value gives no message at all. The results file shows it: every value of the content is there as `<set-value idref="...">`, an unknown one is not. Look for each value of `deviations` after the scan.
 - `oscap xccdf generate fix --fix-type ansible` reads either a data stream (fixes for the whole profile) or a results file (`--result-id ""`, fixes for the failed rules). It needs the tailoring file in both cases.
 - The tailoring file must lie on the control node *and* on the host: a `template` task with `delegate_to: localhost`, then `copy`.
 
 ## Hint 3
 
-Skeletons - fill in every `...`. In `site.yml` add `vars_files: [deviations.yml]` and, around the scan of 6.04: template, copy, two more arguments for the scan, the stricter `failed_when`, `generate fix`, and one more file to fetch.
+Skeletons - fill in every `...`. In `site.yml` add `vars_files: [deviations.yml]` and, around the scan of 6.04: template, copy, two more arguments for the scan, the stricter `failed_when`, a task that looks for every value in the results, `generate fix`, and one more file to fetch.
 
 ```yaml
 ---
